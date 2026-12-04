@@ -32,7 +32,7 @@ export const site = {
   socials: {
     twitter: env.VITE_TWITTER_URL || 'https://x.com/',
     // The app's GitHub (repository or organisation).
-    github: env.VITE_GITHUB_URL || 'https://github.com/IntelIQ-Team/INTELIQ',
+    github: env.VITE_GITHUB_URL || 'https://github.com/IntelIQ-Team',
   },
 }
 
