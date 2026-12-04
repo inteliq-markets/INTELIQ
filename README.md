@@ -66,6 +66,20 @@ The full list, with comments, is in [`.env.example`](.env.example).
 
 `netlify.toml` builds the site (`npm run build`, publish `dist`) and sends every path to `index.html`, so `/app`, `/docs` and the other pages work on a direct visit or refresh. Any other host needs the same: serve the built `dist/` folder, with a single-page-app fallback to `index.html`.
 
+## The agent
+
+The agent itself (strategy, learning loop and risk engine) is **closed source**: it trades real funds, and keeping it private protects both the funds and its edge.
+
+You don't have to take our word for it working, though. **[The live app](https://inteliqmarkets.com/app) shows everything it does as it happens**: every decision and why, every trade, its results, what it has learned, and the risk limits it runs under. The website reads it through a public, read-only API, described in [`docs/API.md`](docs/API.md).
+
 ## Safety, in short
 
-The AI reads the market and suggests changes; it never moves funds or signs a transaction on its own. Prices are calculated by tested code, and every trade passes hard risk limits that can be made stricter at any time but never loosened past a ceiling set on the server. More in the docs, under Safety (`/docs/safety`).
+The AI reads the market and suggests changes; it never moves funds or signs a transaction on its own. Prices are calculated by tested code, and every trade passes hard risk limits that can be made stricter at any time but never loosened past a ceiling set on the server. More in the [docs](https://inteliqmarkets.com/docs/safety).
+
+Found a security problem? Please report it privately: see [`SECURITY.md`](SECURITY.md).
+
+## Links
+
+- Website: [inteliqmarkets.com](https://inteliqmarkets.com)
+- Live app: [inteliqmarkets.com/app](https://inteliqmarkets.com/app)
+- Docs: [inteliqmarkets.com/docs](https://inteliqmarkets.com/docs)
