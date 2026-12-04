@@ -11,16 +11,21 @@ const PAGES = [
   { to: '/docs', label: 'Docs' },
 ]
 
-/** The overview's sections, for the dock on the overview. */
+/**
+ * The overview's sections, for the dock on the overview. `also`: sections
+ * further down that still count as this item (Home covers the intro and the thesis).
+ */
 const SECTIONS = [
-  { id: 'top', label: 'Intro' },
-  { id: 'thesis', label: 'Thesis' },
+  { id: 'top', label: 'Home', also: ['thesis'] },
   { id: 'stats', label: 'Stats' },
   { id: 'how', label: 'How it works' },
   { id: 'execution', label: 'Execution' },
   { id: 'creators', label: 'For creators' },
   { id: 'faq', label: 'FAQ' },
 ]
+
+// Every observed section id, in page order, with the dock item it lights up.
+const OBSERVED = SECTIONS.flatMap((s) => [s.id, ...(s.also ?? [])].map((id) => ({ id, item: s.id })))
 
 const go = (id) => (id === 'top' ? scrollToY(0) : scrollToSection(id))
 
@@ -33,12 +38,12 @@ function useCurrentSection(enabled) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target.id) : visible.delete(entry.target.id)))
-        const last = SECTIONS.findLast((s) => visible.has(s.id))
-        if (last) setCurrent(last.id)
+        const last = OBSERVED.findLast((s) => visible.has(s.id))
+        if (last) setCurrent(last.item)
       },
       { rootMargin: '-50% 0px -50% 0px' },
     )
-    SECTIONS.forEach(({ id }) => {
+    OBSERVED.forEach(({ id }) => {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     })
