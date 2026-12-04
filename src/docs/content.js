@@ -15,8 +15,11 @@
  *   { code: 'text', lang }
  */
 import { faq } from '../data/faq'
+import { phases } from '../data/roadmap'
 
-export const DOCS_UPDATED = '2026-12-02'
+export const DOCS_UPDATED = '2026-12-04'
+
+const PHASE_LABEL = { done: 'Done', now: 'We are here', next: 'Next', soon: 'Coming soon' }
 
 export const groups = ['Getting started', 'How INTELIQ works', 'For creators', 'Safety', 'Developers', 'Resources']
 
@@ -39,21 +42,21 @@ export const pages = [
       {
         cards: [
           { title: 'What is INTELIQ?', text: 'The idea, the goals, and how it differs from a normal bot.', to: '/docs/overview' },
-          { title: 'Quick start for creators', text: 'Connect your wallet, pick your token, fund it.', to: '/docs/quick-start' },
+          { title: 'Watch it live', text: 'Every decision, trade and result on our own token, as it happens.', to: '/docs/live-app' },
           { title: 'The decision loop', text: 'Observe, classify, decide, guard, act, learn.', to: '/docs/decision-loop' },
           { title: 'Safety & integrity', text: 'What INTELIQ will never do, and the limits it runs under.', to: '/docs/safety' },
         ],
       },
       { h2: 'Status' },
       {
-        hint: 'INTELIQ is in development and goes live in stages, with real funds last — starting small, with people watching. Until then the creator app runs in demo mode with sample data.',
-        tone: 'warning',
-        title: 'Not live yet',
+        hint: 'Right now INTELIQ runs on one token only: our own. It’s training there, learning from every move it makes while we keep improving it, and everything it does is public in the [app](/app). Live trading on our token comes next, starting small with people watching. The version for other creators is coming soon: see [For creators](/docs/creators).',
+        title: 'Training on our own token',
       },
       { h2: 'Links' },
       {
         list: [
-          '[Open the app](/app) — set up and manage INTELIQ for your token.',
+          '[Open the app](/app) — watch INTELIQ work on our token, live.',
+          '[For creators](/docs/creators) — the version for your token, coming soon.',
           '[Watch the live demo](/agent) — the decision loop running against a simulated market.',
           '[Back to the website](/)',
         ],
@@ -100,38 +103,28 @@ export const pages = [
     ],
   },
   {
-    slug: 'quick-start',
+    slug: 'live-app',
     group: 'Getting started',
-    title: 'Quick start for creators',
-    description: 'From launched token to a running market maker in three steps.',
+    title: 'Watch it live',
+    description: 'Everything INTELIQ does on our own token, as it happens.',
     blocks: [
-      { hint: 'You need a token launched on Montra that already trades in a liquidity pool. Tokens still on the bonding curve show as “Not ready yet”.' },
       {
-        steps: [
-          {
-            title: 'Connect your wallet',
-            text: 'Open the [app](/app) and connect the wallet you launched with. Signing in is a free signature — no transaction, no fee.',
-          },
-          {
-            title: 'Pick your token',
-            text: 'INTELIQ finds every token that wallet launched on Montra. Choose the one you want to set up.',
-          },
-          {
-            title: 'Fund INTELIQ',
-            text: 'Add funds, switch on creator fees, or both. INTELIQ starts on its own once it has something to work with — and it starts carefully.',
-          },
-        ],
+        p: 'The [app](/app) shows INTELIQ working on our own token in real time. Nothing in it is sample data: every number comes from the agent as it happens.',
       },
-      { h2: 'What happens next' },
       {
-        list: [
-          'Your dashboard shows the balance, volume provided, trades and result.',
-          'The price chart marks every buy and sell INTELIQ makes.',
-          'The activity feed lists every decision — including when it chose to wait.',
-          'You can add or remove funds, change the trading style, or pause at any time.',
-        ],
+        table: {
+          head: ['Tab', 'What it shows'],
+          rows: [
+            ['Live', 'The pool price and the market state it acts on, Claude’s latest read, the portfolio, and every move it makes, newest first'],
+            ['Results', 'Totals, daily profit and loss, how the market moved after its trades, and every trade'],
+            ['Learning', 'The strategy in force, how often Claude’s reads were right, every version, and each learning cycle'],
+            ['Safety', 'Whether it’s running, the switches that gate live trading, its risk limits, and any market flags in force'],
+            ['Market', 'The pool’s recent swaps, everyone’s, with INTELIQ’s own marked'],
+          ],
+        },
       },
-      { p: 'More detail: [Funding](/docs/funding), [Trading styles](/docs/trading-styles), [Your dashboard](/docs/dashboard).' },
+      { hint: 'Most of the time it waits. That’s the point: it only trades when trading beats waiting.', tone: 'success' },
+      { p: 'Want to see the decision loop against made-up market conditions instead? Try the [live demo](/agent).' },
     ],
   },
 
@@ -142,7 +135,7 @@ export const pages = [
     title: 'The decision loop',
     description: 'A repeatable observe → decide → act → learn cycle, run again and again.',
     blocks: [
-      { p: 'Every cycle, INTELIQ goes through the same steps. You can watch it happen in the [live demo](/agent).' },
+      { p: 'Every cycle, INTELIQ goes through the same steps. Watch it on our token in the [app](/app), or against a simulated market in the [live demo](/agent).' },
       {
         steps: [
           { title: 'Observe', text: 'Read the pool and update the token’s market state: price, reserves, depth, fees, flow and volatility.' },
@@ -279,74 +272,36 @@ export const pages = [
 
   /* ------------------------------- For creators ------------------------------ */
   {
-    slug: 'funding',
+    slug: 'creators',
     group: 'For creators',
-    title: 'Funding',
-    description: 'Deposits, withdrawals and creator fees — you decide, and you can change your mind.',
+    title: 'INTELIQ for your token',
+    description: 'Coming soon: a version for other creators and developers on Montra.',
     blocks: [
-      { h2: 'Add funds' },
       {
-        p: 'From the **Funds** card on your dashboard, pick an asset — Elysium’s native coin or your own token — enter an amount and confirm in your wallet. INTELIQ starts once it has funds.',
+        hint: 'For now INTELIQ only works on our own token. The version for other creators is coming soon: we just need to improve it first.',
+        title: 'Coming soon',
       },
-      { h2: 'Remove funds' },
-      { p: 'Switch the Funds card to **Remove**, choose how much, and confirm. You can remove up to what INTELIQ holds for that token, at any time.' },
-      { h2: 'Creator fees' },
+      { h2: 'Why only our token for now' },
       {
-        p: 'Switch on **Creator fees** to send a share of your Montra creator fees to INTELIQ automatically — 25%, 50%, 75% or 100% of each payout. The rest stays with you. It tops INTELIQ up as your token trades.',
+        p: 'INTELIQ learns from every move it makes. Training it on our own token, with our own funds, lets us improve it and prove it in public before anyone trusts it with theirs. You can watch that happen in the [app](/app).',
       },
-      { hint: 'You can combine both: a starting deposit plus a share of creator fees.' },
-      { h2: 'Every change is confirmed in your wallet' },
-      {
-        p: 'Deposits and withdrawals are transactions you approve in your wallet; turning creator fees on or off is a signature. The app shows each step: getting it ready → confirm in your wallet → waiting for the network → done.',
-      },
-    ],
-  },
-  {
-    slug: 'trading-styles',
-    group: 'For creators',
-    title: 'Trading styles',
-    description: 'Choose how actively INTELIQ trades your token. Safety limits never change.',
-    blocks: [
+      { h2: 'Roadmap' },
       {
         table: {
-          head: ['Style', 'Behaviour', 'Best for'],
-          rows: [
-            ['Careful (default)', 'Small trades, wide margins, waits a lot', 'New or thin pools'],
-            ['Balanced', 'A steadier presence', 'Pools with some depth'],
-            ['Active', 'Trades more often with tighter margins', 'Deeper pools with more funds'],
-          ],
+          head: ['Phase', 'What it means', 'Status'],
+          rows: phases.map((phase) => [`**${phase.n} · ${phase.title}**`, phase.body, PHASE_LABEL[phase.status] ?? '']),
         },
       },
-      { hint: 'Changing style is instant and free. Every style runs under the same safety limits.', tone: 'success' },
-    ],
-  },
-  {
-    slug: 'dashboard',
-    group: 'For creators',
-    title: 'Your dashboard',
-    description: 'Everything INTELIQ does for your token, on one screen.',
-    blocks: [
-      { h2: 'Totals' },
-      { p: '**Balance** (what INTELIQ holds for your token), **Volume provided**, **Trades**, and **Result** since it started.' },
-      { h2: 'Chart' },
+      { h2: 'What to expect' },
+      { p: 'The details come with the creator version. What won’t change:' },
       {
-        p: 'Switch between your token’s **price** — with ▲ where INTELIQ bought and ▼ where it sold — and INTELIQ’s **balance** over 24 hours, 7 days or 30 days. Hover to read exact values, or view it as a table.',
+        list: [
+          'You’ll stay in control of your funds.',
+          'It runs under the same hard safety limits as on our token. See [Safety & integrity](/docs/safety).',
+          'It will never fake volume or try to push your token’s price.',
+        ],
       },
-      { h2: 'Activity' },
-      { p: 'Every action, newest first: trades, deposits, withdrawals, creator-fee payouts, settings changes — and the cycles where it chose to wait.' },
-      { h2: 'Status' },
-      {
-        table: {
-          head: ['Status', 'Meaning'],
-          rows: [
-            ['Not funded yet', 'No funds and no creator fees yet'],
-            ['Running', 'Trading for your token'],
-            ['Paused', 'Paused by you or by the system — the reason is shown'],
-            ['Stopped', 'Halted by a safety limit and waiting for review'],
-          ],
-        },
-      },
-      { p: 'Use **Pause** / **Resume** at the top of the dashboard at any time.' },
+      { p: 'Questions in the meantime? See the [FAQ](/docs/faq).' },
     ],
   },
 
@@ -373,7 +328,7 @@ export const pages = [
         table: {
           head: ['Check', 'What it does'],
           rows: [
-            ['Exposure limit', 'Caps how much of the funds can sit in your token at once'],
+            ['Exposure limit', 'Caps how much of the funds can sit in the token at once'],
             ['Loss limit', 'A drawdown past the limit pauses INTELIQ until a person reviews it'],
             ['Slippage limit', 'Refuses trades that would cost too much in fees and price impact'],
             ['Integrity check', 'Every trade has an outside counterparty — no self-trades, no layering'],
@@ -387,14 +342,14 @@ export const pages = [
       {
         p: 'INTELIQ stands down on abnormal volatility, liquidity being pulled, network or data failures, or low model confidence — and resumes only once conditions are back to normal.',
       },
-      { h2: 'Your control' },
+      { h2: 'People stay in control' },
       {
         list: [
-          'You choose how much goes in — deposits, creator fees, or both.',
-          'Remove funds whenever you want.',
-          'Funds set aside for a token are used to trade that token’s market — nothing else.',
-          'Pause in one tap; human override and emergency pause exist at every level.',
-          'Keys are isolated, and every decision is kept in an audit log.',
+          'An operator can pause INTELIQ at any time; human override and emergency pause exist at every level.',
+          'A loss past the limit stops it until a person reviews it.',
+          'Funds set aside for a token are used to trade that token’s market, nothing else.',
+          'Keys are isolated, and every decision is kept in an audit log and shown in the [app](/app).',
+          'When the creator version comes, you’ll stay in control of your own funds.',
         ],
       },
     ],
@@ -403,7 +358,7 @@ export const pages = [
     slug: 'risks',
     group: 'Safety',
     title: 'Risks & disclaimers',
-    description: 'Please read before funding INTELIQ or trading any token.',
+    description: 'Please read before trading any token or relying on INTELIQ.',
     blocks: [
       {
         hint: 'Nothing in these docs or on the website is financial advice. Token prices are volatile and you can lose everything you put in — only use money you can afford to lose.',
@@ -414,7 +369,7 @@ export const pages = [
       { p: 'Low-cap tokens can move fast and lose liquidity suddenly. INTELIQ manages risk; it cannot remove it. Funds can lose value even when every rule is followed.' },
       { h2: 'Development status' },
       {
-        p: 'INTELIQ is a product in development, not a deployed or audited system. Integrations with Elysium and Montra, contract behaviour and limits are confirmed as each stage goes live.',
+        p: 'INTELIQ is in development and not yet audited. It’s training on our own token now; live trading on our token comes next, starting small, and the version for other creators after that. Integrations with Elysium and Montra, contract behaviour and limits are confirmed as each stage goes live.',
       },
       { h2: 'No promise of returns' },
       { p: 'INTELIQ aims for better execution and market quality. It does not promise price appreciation, volume targets or profit.' },
@@ -425,54 +380,34 @@ export const pages = [
   {
     slug: 'api',
     group: 'Developers',
-    title: 'Backend API',
-    description: 'What the website and creator app expect from the INTELIQ backend.',
+    title: 'The live API',
+    description: 'The public, read-only API behind the app.',
     blocks: [
       {
-        p: 'All data goes through one client. Set `VITE_API_URL` and the site talks to your backend; leave it empty and it runs in demo mode with a browser-only mock that follows the same contract. The full contract is `docs/API.md` in the repository.',
+        p: 'The [app](/app) reads INTELIQ’s own API. It’s public and read-only: nothing in it can change the agent or touch its funds. Set `VITE_LIVE_API_URL` to its base URL. The full list of routes is `docs/API.md` in the [repository](https://github.com/IntelIQ-Team/INTELIQ).',
       },
-      { h2: 'Conventions' },
+      { h2: 'How the app stays live' },
       {
         list: [
-          'JSON in and out; `Authorization: Bearer <token>` on creator endpoints.',
-          'Token amounts are **decimal strings in whole units**; USD values are numbers; times are ISO 8601.',
-          'Errors: `{ "error": { "code": "…", "message": "…" } }` — the message is shown to the creator as-is.',
+          'One **snapshot** over REST when the page opens: status, market, Claude’s latest read, recent decisions, trades and flags, and the portfolio.',
+          'Then one **stream** on `/api/stream` (Server-Sent Events): a `tick` about every 5 s, and each decision, trade, read, flag and learning cycle as it happens.',
+          'If the stream can’t be held, it **polls** every 10 s and tries the stream again a minute later.',
         ],
       },
-      { h2: 'Endpoints' },
+      { h2: 'Main routes' },
       {
         table: {
-          head: ['Method & path', 'Purpose'],
+          head: ['Route', 'What it returns'],
           rows: [
-            ['`GET /stats`', 'Total volume INTELIQ has provided (home page)'],
-            ['`POST /auth/nonce`, `POST /auth/verify`', 'Sign in with a wallet signature'],
-            ['`GET /creator/tokens`', 'Tokens the signed-in wallet launched on Montra'],
-            ['`GET /agents/:token`', 'Everything the dashboard shows'],
-            ['`GET /agents/:token/activity`', 'The activity feed'],
-            ['`GET /agents/:token/chart?range=`', 'Price, balance and trades for 24h / 7d / 30d'],
-            ['`POST /agents/:token/deposits` · `/withdrawals`', 'Prepare a deposit or withdrawal'],
-            ['`PUT /agents/:token/creator-fees` · `/style`', 'Creator-fee share, trading style'],
-            ['`POST /agents/:token/pause` · `/resume`', 'Pause or resume'],
-            ['`POST /actions/:id/confirm`, `GET /actions/:id`', 'Confirm a wallet step and poll until done'],
+            ['`GET /api/status`', 'Whether it’s running, the mode, and the live-trading switches'],
+            ['`GET /api/market`', 'The pool price, the market state and the trading band'],
+            ['`GET /api/intel/latest`', 'Claude’s latest read of the market'],
+            ['`GET /api/decisions`, `GET /api/trades`', 'Every decision and every trade, newest first'],
+            ['`GET /api/pnl`, `GET /api/performance`', 'The portfolio, results and execution quality'],
+            ['`GET /api/strategy`, `GET /api/learning`', 'The strategy in force and the learning cycles'],
+            ['`GET /api/limits`, `GET /api/anomalies`', 'The risk limits and the market flags'],
           ],
         },
-      },
-      { h2: 'The action flow' },
-      {
-        p: 'Every change returns `{ action, agent }`. An action of kind `none` is already done; `transaction` is sent by the wallet; `signature` is signed by the wallet. The site then confirms it and polls until it is `confirmed` or `failed`. A confirmed result may include `next` for multi-step flows such as approve-then-deposit.',
-      },
-      {
-        code: `// a deposit that needs the wallet
-{
-  "action": {
-    "id": "act_9f2c",
-    "kind": "transaction",
-    "summary": "Add 10 ELY to INTELIQ",
-    "tx": { "to": "0x91c4…", "data": "0x…", "value": "0x8ac7230489e80000", "chainId": 1234 }
-  },
-  "agent": { "...": "current state" }
-}`,
-        lang: 'json',
       },
     ],
   },
@@ -487,12 +422,10 @@ export const pages = [
         table: {
           head: ['Variable', 'What it does'],
           rows: [
-            ['`VITE_API_URL`', 'The backend. Empty = demo mode'],
+            ['`VITE_LIVE_API_URL`', 'The live agent’s API, which feeds the app. Empty: the app says the agent isn’t connected'],
+            ['`VITE_API_URL`', 'The site API, for the volume figure on the overview. Empty: it says live data isn’t connected yet'],
             ['`VITE_CONTRACT_ADDRESS`, `VITE_TICKER`', 'The token’s contract address and ticker'],
-            ['`VITE_LAUNCHPAD_URL`', 'Montra launchpad link, shown to creators with no token yet'],
             ['`VITE_TWITTER_URL`, `VITE_GITHUB_URL`', 'The X profile and the GitHub link'],
-            ['`VITE_CHAIN_ID`, `VITE_CHAIN_NAME`, `VITE_RPC_URL`, `VITE_EXPLORER_URL`', 'The Elysium network for the wallet'],
-            ['`VITE_NATIVE_NAME`, `VITE_NATIVE_SYMBOL`, `VITE_NATIVE_DECIMALS`', 'Elysium’s native coin'],
           ],
         },
       },
@@ -500,7 +433,7 @@ export const pages = [
       {
         p: 'Build with `npm run build` and serve the `dist/` folder, with every path falling back to `index.html` (the included `netlify.toml` does both).',
       },
-      { code: 'npm install\nnpm run dev      # http://localhost:5173\nnpm run build    # output in dist/', lang: 'bash' },
+      { code: 'npm install\nnpm run dev      # http://localhost:5173\nnpm test         # unit tests\nnpm run build    # output in dist/', lang: 'bash' },
     ],
   },
 
