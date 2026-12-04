@@ -1,0 +1,330 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /*
+   * Palette: cool white · midnight · teal cyan · ice blue · gray cyan.
+   * Everything on the site takes its colour from these variables — including
+   * glows, grid lines and shadows — so changing a value here recolours the lot.
+   * The names describe roles, not colours, so a new palette only needs new values.
+   */
+  /* cool white, and two slightly deeper shades of it for cards and placeholders */
+  --color-paper: #f4f8f9;
+  --color-paper-deep: #e3ecef;
+  --color-card: #ebf2f4;
+  /* midnight: text and the dark sections */
+  --color-ink: #0b1622;
+  --color-ink-soft: #16263a;
+  /* teal cyan: the main accent (buttons, highlights, the coin, the stats panel) */
+  --color-accent: #22b8c2;
+  --color-accent-deep: #158891;
+  /* gray cyan: the quiet accent (text strip, "short"/"fade", errors, the second glow) */
+  --color-secondary: #557a82;
+  --color-secondary-light: #8fb1b8; /* the same gray cyan for use on midnight */
+  /* cool grey for secondary text */
+  --color-mute: #5a6a72;
+
+  /* light section backgrounds: ice blue, and a pale gray cyan */
+  --color-wash: #d3ebf3;
+  --color-wash-alt: #dce6e8;
+  /* "How it works" moves through these, one per step:
+     deep teal → dark gray cyan → navy → midnight */
+  --color-step-1: #0e4a54;
+  --color-step-2: #2c4a52;
+  --color-step-3: #13283f;
+  --color-step-4: #08111b;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-spin-slow: spin 24s linear infinite;
+  --animate-shimmer: shimmer 1.7s linear infinite;
+  --animate-ping-slow: ping-slow 2.4s var(--ease-expo) infinite;
+  --animate-grid-drift: grid-drift 16s linear infinite;
+  --animate-glow-a: glow-a 26s ease-in-out infinite alternate;
+  --animate-glow-b: glow-b 32s ease-in-out infinite alternate;
+
+  --animate-coin: coin-idle 5.5s ease-in-out infinite alternate;
+  --animate-dash: dash-flow 0.9s linear infinite;
+  --animate-row-in: row-in 0.45s var(--ease-expo) both;
+
+  /* a new row on the agent console's tape */
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes coin-idle {
+    from {
+      transform: rotateY(-18deg) rotateX(7deg);
+    }
+    to {
+      transform: rotateY(18deg) rotateX(-7deg);
+    }
+  }
+  /* one dash + one gap, so the loop is seamless */
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+
+  /* one grid cell diagonally, so the loop is seamless */
+  @keyframes grid-drift {
+    to {
+      transform: translate3d(72px, 72px, 0);
+    }
+  }
+  @keyframes glow-a {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(34vw, 12vh, 0) scale(1.18);
+    }
+    100% {
+      transform: translate3d(58vw, -8vh, 0) scale(0.9);
+    }
+  }
+  @keyframes glow-b {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(-30vw, -16vh, 0) scale(1.2);
+    }
+    100% {
+      transform: translate3d(-52vw, 10vh, 0) scale(0.95);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes ping-slow {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Desktop: the site is designed at 2560px wide. Narrower desktop screens
+     show the same layout scaled down (every rem shrinks with the width),
+     to no less than 75% (a 1920px screen), so text stays readable.
+     Phones and tablets keep their own layout at full size. */
+  @media (min-width: 64rem) {
+    html {
+      font-size: clamp(75%, 0.625vw, 100%);
+    }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* Condensed, heavy display face used for every oversized line. */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+/* Small mono caption used for section indices and meta rows. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Small plain caption for the app: figure names, meta rows, table heads. */
+@utility caption {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-ink) 5.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 5.5%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/*
+ * Section backdrops (see components/SectionBackground.jsx).
+ * Each pattern sets its own tile size; `pattern-layer` then slides the layer
+ * by exactly one tile on a loop, so every pattern drifts seamlessly.
+ */
+@keyframes tile-drift {
+  to {
+    transform: translate3d(var(--tile-x, 0px), var(--tile-y, 0px), 0);
+  }
+}
+/* Eased fade: solid at the bottom edge, gone at the top. Used to thin a
+   section's pattern out to plain colour before the section ends. */
+/* the same falloff, top edge: solid at the top, clear below */
+@utility mask-fade-down {
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 0.93) 10%,
+    rgb(0 0 0 / 0.74) 28%,
+    rgb(0 0 0 / 0.46) 48%,
+    rgb(0 0 0 / 0.21) 68%,
+    rgb(0 0 0 / 0.06) 86%,
+    transparent 100%
+  );
+}
+
+@utility mask-fade-up {
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 0.93) 10%,
+    rgb(0 0 0 / 0.74) 28%,
+    rgb(0 0 0 / 0.46) 48%,
+    rgb(0 0 0 / 0.21) 68%,
+    rgb(0 0 0 / 0.06) 86%,
+    transparent 100%
+  );
+}
+
+@utility pattern-layer {
+  position: absolute;
+  inset: -7rem;
+  animation: tile-drift var(--drift-time, 18s) linear infinite;
+}
+@utility pattern-on-light {
+  --pattern-color: color-mix(in srgb, var(--color-ink) 7.5%, transparent);
+}
+@utility pattern-on-dark {
+  --pattern-color: color-mix(in srgb, var(--color-paper) 7.5%, transparent);
+}
+@utility pattern-grid {
+  --tile-x: 72px;
+  --tile-y: 72px;
+  background-image:
+    linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+@utility pattern-dots {
+  --tile-x: 26px;
+  --tile-y: 26px;
+  --drift-time: 9s;
+  background-image: radial-gradient(circle, var(--pattern-color) 1.4px, transparent 1.9px);
+  background-size: 26px 26px;
+}
+@utility pattern-bars {
+  --tile-x: 104px;
+  --tile-y: 0px;
+  --drift-time: 14s;
+  background-image: linear-gradient(to right, var(--pattern-color) 1px, transparent 1px);
+  background-size: 104px 100%;
+}
+@utility pattern-cross {
+  --tile-x: 56px;
+  --tile-y: -56px;
+  --drift-time: 16s;
+  background-color: var(--pattern-color);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 21v14M21 28h14' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
+  mask-size: 56px 56px;
+}
+@utility pattern-hatch {
+  /* 14px between lines at 45° = 19.8px along the x axis */
+  --tile-x: 19.799px;
+  --tile-y: 0px;
+  --drift-time: 7s;
+  background-image: repeating-linear-gradient(135deg, var(--pattern-color) 0 1px, transparent 1px 14px);
+}
+
+/* the same grid, for dark sections */
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-paper) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-paper) 6%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* a line whose dashes travel from its start to its end */
+@utility dash-flow {
+  stroke-dasharray: 5 7;
+  animation: var(--animate-dash);
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 0 1px,
+    transparent 1px 11px
+  );
+}
+
+@utility skeleton {
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-ink) 8%, transparent) 20%,
+    color-mix(in srgb, var(--color-ink) 18%, transparent) 40%,
+    color-mix(in srgb, var(--color-ink) 8%, transparent) 60%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility text-outline-ink {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-paper) 45%, transparent);
+}
