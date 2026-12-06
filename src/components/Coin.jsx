@@ -15,11 +15,9 @@ const DEGREES_PER_PX = 0.45 // one full turn for every 800px scrolled
  * grabbed and thrown — drag sideways to spin it, let go and it coasts.
  *
  * Size comes from the `--coin` CSS variable (set it on a parent or through
- * `className`), so the lettering scales with it.
+ * `className`).
  */
 export default function Coin({ className = '' }) {
-  const text = 'Self-learning · Adaptive liquidity · '.toUpperCase()
-
   const { scrollY } = useScroll()
   const scrolled = useSpring(scrollY, { stiffness: 70, damping: 20, mass: 0.6 })
   const thrown = useMotionValue(0)
@@ -79,18 +77,7 @@ export default function Coin({ className = '' }) {
           {/* front: the logo in dark mode */}
           <div className={`${face} bg-ink-soft text-paper`} style={{ transform: `translateZ(${FACE_Z}px)` }}>
             <span className="absolute inset-[5%] rounded-full border border-paper/15" />
-            <svg viewBox="0 0 120 120" className="absolute inset-0 animate-spin-slow">
-              <defs>
-                <path id="seal-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
-              </defs>
-              {/* textLength spreads the string around the full circumference (2π·43) */}
-              <text className="fill-current font-mono text-[7.4px]">
-                <textPath href="#seal-ring" textLength="268" lengthAdjust="spacing">
-                  {text}
-                </textPath>
-              </text>
-            </svg>
-            <Mark dark className="w-[46%]" />
+            <Mark dark className="w-1/2" />
           </div>
 
           {/* back: the logo in light mode */}
