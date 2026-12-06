@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { motion } from 'motion/react'
 import { liveEnabled } from '../api/live'
 import { site } from '../config/site'
-import { Link } from '../lib/router'
+import { Link, navigate } from '../lib/router'
 import { GitHubIcon, Mark } from '../components/Icons'
 import { LiveProvider, useLive, useSymbols } from '../app/LiveContext'
 import { ConnBadge, Panel, TabErrorBoundary, useNow } from '../app/ui'
 import { ago } from '../app/lib/format'
 import { agentPulse } from '../app/lib/agent'
-import { TABS, tabFor, titleFor } from '../app/lib/tabs'
+import { TABS, appPath, parseAppPath, titleFor } from '../app/lib/tabs'
 import LiveTab from '../app/tabs/LiveTab'
 import ResultsTab from '../app/tabs/ResultsTab'
 import LearningTab from '../app/tabs/LearningTab'
@@ -35,7 +35,7 @@ function TopBar() {
         <span aria-hidden className="text-ink/30">
           /
         </span>
-        <Link to="/app" className="text-[15px] font-medium text-ink/65 hover:text-ink">
+        <Link to={appPath(site.ticker)} className="text-[15px] font-medium text-ink/65 hover:text-ink">
           App
         </Link>
       </div>
@@ -61,7 +61,7 @@ function TopBar() {
   )
 }
 
-function TabStrip({ active }) {
+function TabStrip({ active, token }) {
   return (
     <nav aria-label="App sections" className="-mx-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
       <ul className="inline-flex gap-0.5 rounded-full bg-ink/[0.06] p-1">
@@ -70,7 +70,7 @@ function TabStrip({ active }) {
           return (
             <li key={t.id}>
               <Link
-                to={t.path}
+                to={appPath(token, t)}
                 aria-current={on ? 'page' : undefined}
                 className="relative block whitespace-nowrap rounded-full px-5 py-2.5 text-[15px] font-medium tracking-tight"
               >
@@ -121,11 +121,33 @@ function StatusBar() {
   )
 }
 
-function AppBody({ tab }) {
+/** The names an address may use for the agent's token: the site's ticker, and the pool's own symbol and address. */
+function knownToken(token, status) {
+  const names = [site.ticker, status?.pool?.tokenSymbol, status?.token].filter(Boolean).map((n) => String(n).toLowerCase())
+  return names.includes(String(token).toLowerCase())
+}
+
+function UnknownToken({ token }) {
+  return (
+    <Panel title="Token not found" className="mt-6">
+      <p className="max-w-[60ch] text-[15px] leading-relaxed text-ink/70">
+        {site.name} isn’t running on “{token}”. It runs on {site.ticker} today.
+      </p>
+      <Link to={appPath(site.ticker)} className="mt-5 inline-flex rounded-full bg-ink px-5 py-2.5 text-[14px] font-medium text-paper">
+        Open {site.ticker}
+      </Link>
+    </Panel>
+  )
+}
+
+function AppBody({ tab, token }) {
+  const { status } = useLive()
   const View = TAB_VIEWS[tab.id] ?? LiveTab
+  // until the status arrives, any name is given the benefit of the doubt
+  if (status && !knownToken(token, status)) return <UnknownToken token={token} />
   return (
     <>
-      <TabStrip active={TAB_VIEWS[tab.id] ? tab : TABS[0]} />
+      <TabStrip active={TAB_VIEWS[tab.id] ? tab : TABS[0]} token={token} />
       <StatusBar />
       <div className="mt-6">
         <TabErrorBoundary key={tab.id}>
@@ -146,20 +168,31 @@ function NotConnected() {
   )
 }
 
-/** /app and /app/<tab>: the real agent, live, in tabs. Open to everyone; it only reads the agent's public API. */
+/**
+ * /app/<token> and /app/<token>/<tab>: the real agent, live, in tabs. Open to
+ * everyone; it only reads the agent's public API. /app and the old /app/<tab>
+ * move to the same tab under the site's token, e.g. /app → /app/INTELIQ.
+ */
 export default function InteliqApp({ path }) {
-  const tab = tabFor(path)
+  const parsed = parseAppPath(path)
+  const { tab } = parsed
+  // the site's ticker in its own spelling: /app/inteliq → /app/INTELIQ
+  const canonical = !parsed.token || parsed.token.toLowerCase() === site.ticker.toLowerCase() ? site.ticker : parsed.token
+  const token = canonical
   useEffect(() => {
-    document.title = titleFor(tab)
-  }, [tab])
+    if (parsed.token !== canonical) navigate(appPath(canonical, tab), { replace: true })
+  }, [parsed.token, canonical, tab])
+  useEffect(() => {
+    document.title = titleFor(tab, token)
+  }, [tab, token])
   return (
     <div className="relative min-h-svh pb-24">
       <TopBar />
       <main id="app" className="relative mx-auto max-w-[105rem] px-4 md:px-10 xl:px-16">
-        <h1 className="sr-only">{titleFor(tab)}</h1>
+        <h1 className="sr-only">{titleFor(tab, token)}</h1>
         {liveEnabled ? (
           <LiveProvider>
-            <AppBody tab={tab} />
+            <AppBody tab={tab} token={token} />
           </LiveProvider>
         ) : (
           <NotConnected />

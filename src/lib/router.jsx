@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
  * A tiny path router — the site has only a handful of pages, so no library.
  *
  *   usePath()      the current path, e.g. '/' or '/agent'
- *   navigate(to)   go to a path without reloading
+ *   navigate(to)   go to a path without reloading ({ replace: true } keeps Back as it was)
  *   <Link to>      an <a> that navigates in place (new-tab clicks still work)
  *
  * Hosting: every path must serve index.html (an SPA fallback / rewrite).
@@ -30,9 +30,10 @@ export function usePath() {
   return useSyncExternalStore(subscribe, current, () => '/')
 }
 
-export function navigate(to) {
+export function navigate(to, { replace = false } = {}) {
   if (to === current()) return
-  window.history.pushState(null, '', to)
+  // replace: fix up the address without adding a step to Back
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', to)
   notify()
 }
 

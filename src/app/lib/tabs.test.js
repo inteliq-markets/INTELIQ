@@ -1,23 +1,32 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { TABS, tabFor, titleFor } from './tabs.js'
+import { TABS, appPath, parseAppPath, titleFor } from './tabs.js'
 
-test('each tab has its own address', () => {
-  assert.deepEqual(TABS.map((t) => t.path), ['/app', '/app/results', '/app/learning', '/app/safety', '/app/market'])
-  assert.equal(tabFor('/app').id, 'live')
-  assert.equal(tabFor('/app/results').id, 'results')
-  assert.equal(tabFor('/app/learning/').id, 'learning')
-  assert.equal(tabFor('/app/safety').id, 'safety')
-  assert.equal(tabFor('/app/market').id, 'market')
+const tab = (id) => TABS.find((t) => t.id === id)
+
+test('each token has an address, and each of its tabs one under it', () => {
+  assert.deepEqual(parseAppPath('/app/INTELIQ'), { token: 'INTELIQ', tab: tab('live') })
+  assert.deepEqual(parseAppPath('/app/INTELIQ/results'), { token: 'INTELIQ', tab: tab('results') })
+  assert.deepEqual(parseAppPath('/app/TFG/learning/'), { token: 'TFG', tab: tab('learning') })
+  assert.equal(appPath('INTELIQ'), '/app/INTELIQ')
+  assert.equal(appPath('INTELIQ', tab('safety')), '/app/INTELIQ/safety')
+  for (const t of TABS) assert.deepEqual(parseAppPath(appPath('INTELIQ', t)), { token: 'INTELIQ', tab: t })
 })
 
-test('any other address under /app is Live', () => {
-  assert.equal(tabFor('/app/0xabc').id, 'live')
-  assert.equal(tabFor('/app/results/extra').id, 'live')
-  assert.equal(tabFor(undefined).id, 'live')
+test('/app and the old /app/<tab> addresses name no token', () => {
+  assert.deepEqual(parseAppPath('/app'), { token: null, tab: tab('live') })
+  assert.deepEqual(parseAppPath('/app/'), { token: null, tab: tab('live') })
+  assert.deepEqual(parseAppPath('/app/market'), { token: null, tab: tab('market') })
+})
+
+test('an unknown tab, or too long an address, is the token’s Live tab', () => {
+  assert.deepEqual(parseAppPath('/app/INTELIQ/nope'), { token: 'INTELIQ', tab: tab('live') })
+  assert.deepEqual(parseAppPath('/app/INTELIQ/results/extra'), { token: 'INTELIQ', tab: tab('live') })
+  assert.deepEqual(parseAppPath(undefined), { token: null, tab: tab('live') })
+  assert.equal(parseAppPath('/app/%E0%A4%A').token, '%E0%A4%A')
 })
 
 test('titles', () => {
-  assert.equal(titleFor(tabFor('/app')), 'Live — INTELIQ app')
-  assert.equal(titleFor(tabFor('/app/learning')), 'Learning — INTELIQ app')
+  assert.equal(titleFor(tab('live'), 'INTELIQ'), 'INTELIQ · Live — INTELIQ app')
+  assert.equal(titleFor(tab('learning')), 'Learning — INTELIQ app')
 })
