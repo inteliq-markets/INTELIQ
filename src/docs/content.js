@@ -384,7 +384,7 @@ export const pages = [
     description: 'The public, read-only API behind the app.',
     blocks: [
       {
-        p: 'The [app](/app) reads INTELIQ’s own API. It’s public and read-only: nothing in it can change the agent or touch its funds. Set `VITE_LIVE_API_URL` to its base URL. The full list of routes is `docs/API.md` in the [repository](https://github.com/IntelIQ-Team/INTELIQ).',
+        p: 'The [app](/app) reads INTELIQ’s own API. It’s public and read-only: nothing in it can change the agent or touch its funds. Set `VITE_LIVE_API_URL` to its base URL. The full list of routes is `docs/API.md` in the [repository](https://github.com/inteliq-markets/INTELIQ).',
       },
       { h2: 'How the app stays live' },
       {
