@@ -1,5 +1,3 @@
-import { MARK_CYAN } from './Icons'
-
 /**
  * The title: "inteliq" from the brand artwork (public/title.png), cleaned up
  * and cropped, in two tones: dark letters for light backgrounds and light
@@ -48,18 +46,5 @@ export function TitleSlice({ letter, tone = 'dark' }) {
       className="pointer-events-none absolute top-0 h-full max-w-none select-none"
       style={{ width: `${10000 / span}%`, left: `${(-letter.from * 100) / span}%` }}
     />
-  )
-}
-
-/** The logo's line under the name: INTELLIGENCE • SIMPLIFIED, the dot in cyan. */
-export function LogoTagline({ className = '' }) {
-  return (
-    <span className={`font-wordmark font-normal uppercase tracking-[0.32em] ${className}`}>
-      Intelligence{' '}
-      <span aria-hidden style={{ color: MARK_CYAN }}>
-        •
-      </span>{' '}
-      Simplified
-    </span>
   )
 }

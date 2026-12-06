@@ -3,7 +3,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'moti
 import { site } from '../config/site'
 import Header from '../components/Header'
 import { EASE } from '../components/Reveal'
-import { LogoTagline, TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from '../components/Wordmark'
+import { TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from '../components/Wordmark'
 import { ArrowRight } from '../components/Icons'
 import { Link } from '../lib/router'
 
@@ -229,18 +229,8 @@ export default function Hero({ ready = true }) {
 
       {/* lower band; bottom padding leaves room for the chart (and, on wide screens, the dock) */}
       <div className="relative z-20 mx-auto flex w-full max-w-[105rem] flex-1 flex-col items-center px-5 pb-24 md:px-10 md:pb-36 lg:pb-24">
-        {/* centred under the name: the tagline */}
         <motion.div style={{ y: actionsY }} className="mt-6 flex w-full flex-col items-center md:mt-8">
-          <motion.div
-            {...enter({ opacity: 0 }, { opacity: 1 }, { duration: 0.8, delay: 0.45 })}
-            // one line at every width: tighter type and a shorter rule on phones
-            // the logo's line under the name
-            className="text-center text-[clamp(0.7rem,1.35vw,1.15rem)] text-ink/70 sm:whitespace-nowrap"
-          >
-            <LogoTagline />
-          </motion.div>
-
-          {/* the two ways in: watch it decide, or read how it works */}
+          {/* centred under the name, the two ways in: watch it decide, or read how it works */}
           <motion.div
             {...enter({ opacity: 0, y: 16 }, { opacity: 1, y: 0 }, { duration: 0.8, ease: EASE, delay: 0.6 })}
             className="mt-7 flex flex-wrap items-center justify-center gap-3 md:mt-9"
