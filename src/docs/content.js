@@ -67,7 +67,7 @@ export const pages = [
     slug: 'overview',
     group: 'Getting started',
     title: 'What is INTELIQ?',
-    description: 'An adaptive liquidity agent for low-cap tokens — not a rule-following trading bot.',
+    description: 'An adaptive liquidity agent — not a rule-following trading bot.',
     blocks: [
       { h2: 'Mission' },
       {
@@ -366,7 +366,7 @@ export const pages = [
         title: 'Important',
       },
       { h2: 'Market risk' },
-      { p: 'Low-cap tokens can move fast and lose liquidity suddenly. INTELIQ manages risk; it cannot remove it. Funds can lose value even when every rule is followed.' },
+      { p: 'Token markets can move fast and lose liquidity suddenly. INTELIQ manages risk; it cannot remove it. Funds can lose value even when every rule is followed.' },
       { h2: 'Development status' },
       {
         p: 'INTELIQ is in development and not yet audited. It’s training on our own token now; live trading on our token comes next, starting small, and the version for other creators after that. Integrations with Elysium and Montra, contract behaviour and limits are confirmed as each stage goes live.',

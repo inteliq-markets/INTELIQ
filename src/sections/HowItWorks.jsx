@@ -52,7 +52,7 @@ const NODES = {
     kind: 'wallet',
     label: 'Pool',
     title: 'The pool',
-    info: `A low-cap token’s liquidity pool on ${site.chain}. Its reserves, swaps and fees are all on-chain.`,
+    info: `A token’s liquidity pool on ${site.chain}. Its reserves, swaps and fees are all on-chain.`,
   },
   p1: { kind: 'long', label: 'Depth', title: 'Depth', info: 'How much size the pool can take before the price moves.' },
   p2: { kind: 'long', label: 'Flow', title: 'Flow', info: 'Who is buying and selling, how fast, and how one-sided it is.' },
