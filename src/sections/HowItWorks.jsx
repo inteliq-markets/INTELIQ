@@ -16,28 +16,28 @@ const steps = [
   {
     n: '01',
     title: 'Observe',
-    body: `Read the pool — reserves, depth, fees, flow, volatility — and classify it: normal, trending, volatile, illiquid, abnormal or unsafe.`,
+    body: `Every minute it reads the pool — price, depth, volatility, the hour’s move, suspicious trades — and names the market: calm, trending, thin, volatile, manipulated or unknown. Claude reads it too, and the more careful read wins.`,
     focus: 'pool',
     color: 'var(--color-step-1)',
   },
   {
     n: '02',
     title: 'Decide',
-    body: 'The engine turns that state into candidate actions — quote, adjust, buy, sell, reduce or wait — and prices each one for impact, slippage and adverse selection.',
+    body: 'It trades around a moving average of the price: buy only when the price is far enough below it, sell only when it is far enough above. Riskier markets widen that band and shrink the trade; manipulated or unknown markets stop it.',
     focus: 'engine',
     color: 'var(--color-step-2)',
   },
   {
     n: '03',
     title: 'Guard',
-    body: 'Every action has to clear hard limits on exposure, loss and slippage, plus market-integrity checks. It is simulated before it is signed.',
+    body: 'Every trade has to clear ten hard risk limits — size, price impact, volume share, gaps between trades, daily loss and drawdown. One fail and it does not trade.',
     focus: 'guard',
     color: 'var(--color-step-3)',
   },
   {
     n: '04',
     title: 'Learn',
-    body: 'Approved actions execute; the rest are rejected. Both are logged and replayed offline, so the next strategy is proven before it ships.',
+    body: 'Every decision is logged, and every fill is scored by where the price went next. Each day it proposes better settings, tests them on days it has not seen and on paper, and a person approves before anything changes.',
     focus: 'learn',
     color: 'var(--color-step-4)', // the divider after this section (App.jsx) starts from this colour
   },
@@ -51,43 +51,43 @@ const NODES = {
     kind: 'wallet',
     label: 'Pool',
     title: 'The pool',
-    info: `A token’s liquidity pool. Its reserves, swaps and fees are all on-chain.`,
+    info: `A token’s liquidity pool. Its price, reserves and every swap are public.`,
   },
-  p1: { kind: 'long', label: 'Depth', title: 'Depth', info: 'How much size the pool can take before the price moves.' },
-  p2: { kind: 'long', label: 'Flow', title: 'Flow', info: 'Who is buying and selling, how fast, and how one-sided it is.' },
+  p1: { kind: 'long', label: 'Depth', title: 'Depth', info: 'How far a small probe trade would move the price. Too far, and the market counts as thin.' },
+  p2: { kind: 'long', label: 'Move', title: 'Volatility and trend', info: 'How fast the price swings, and how far it has moved in the last hour.' },
   p3: {
     kind: 'short',
-    label: 'MEV',
-    title: 'MEV flag',
-    info: 'A possible sandwich or buy-then-sell pattern. It comes and goes — watch the engine react.',
+    label: 'Flag',
+    title: 'Manipulation flag',
+    info: 'A sandwich, a round trip, a sudden jump or a liquidity pull. It comes and goes — watch the engine react.',
   },
   engine: {
     kind: 'vault',
     label: 'Engine',
     title: 'The engine',
-    info: 'Deterministic code that prices quotes, sets spreads and sizes orders. No guesswork in the maths.',
+    info: 'Deterministic rules: the market state sets how far the price must move and how big the trade is. Claude can only make them more careful.',
   },
-  m1: { kind: 'mirror', label: 'Size', title: 'Order size', info: 'Kept small enough that the pool can absorb it.' },
-  m2: { kind: 'mirror', label: 'Spread', title: 'Spread', info: 'Widens when flow turns one-sided or toxic.' },
+  m1: { kind: 'mirror', label: 'Size', title: 'Trade size', info: 'Sized to the pool’s depth, scaled down in riskier states, steered toward a 50/50 position.' },
+  m2: { kind: 'mirror', label: 'Band', title: 'No-trade band', info: 'Its edge plus the round-trip fee, around the moving average. Inside it, it waits.' },
   m3: {
     kind: 'mirror-short',
-    label: 'Route',
-    title: 'Protected route',
-    info: 'Used only while the MEV flag is up — otherwise the engine stands down.',
+    label: 'Stand down',
+    title: 'Stand down',
+    info: 'While a critical flag is up, or the market reads as manipulated or unknown, it does not trade at all.',
   },
   guard: {
     kind: 'token',
     label: 'Guard',
-    title: 'Risk & safety layer',
-    info: 'Hard limits, circuit breakers and simulation. No model can sign a transaction on its own.',
+    title: 'Risk limits',
+    info: 'Ten hard limits, checked in order before every trade. A daily loss pauses it; a drawdown stops it until a person resumes it.',
   },
-  approve: { kind: 'follow', label: '✓ Execute', title: 'Execute', info: 'Within every limit: simulated, submitted, reconciled.' },
-  reject: { kind: 'fade', label: '✕ Reject', title: 'Reject', info: 'Too costly or too risky right now. Waiting is a decision too.' },
+  approve: { kind: 'follow', label: '✓ Trade', title: 'Trade', info: 'Past the band and within every limit: the trade goes out.' },
+  reject: { kind: 'fade', label: '✕ Wait', title: 'Wait or block', info: 'Inside the band, or a limit said no. Waiting is a decision too.' },
   learn: {
     kind: 'you',
     label: 'Learn',
     title: 'Learn',
-    info: 'Every outcome is recorded and replayed offline. Strategies change only after they beat the baseline.',
+    info: 'Fills are scored after 5 and 30 minutes. New settings are replayed on unseen days and run on paper before a person approves them.',
   },
 }
 
@@ -152,7 +152,7 @@ const LAYOUT = [
   },
 ]
 
-// `steps`: when the link exists. `blink`: it drops out now and then (the MEV flag
+// `steps`: when the link exists. `blink`: it drops out now and then (the flag
 // clearing). `beat`: it alternates with its twin (execute or reject, never both).
 const LINKS = [
   { id: 'pool-p1', a: 'pool', b: 'p1', steps: [0, 1] },
@@ -175,7 +175,7 @@ const LINKS = [
 const BLINKERS = new Set(['p3', 'm3'])
 const MOVE = { duration: 0.95, ease: EASE }
 
-// The MEV flag clears one beat in four (steps 1–2 only).
+// The flag clears one beat in four (steps 1–2 only).
 const positionClosed = (step, tick) => step <= 1 && tick % 4 === 3
 
 const SHAPES = {

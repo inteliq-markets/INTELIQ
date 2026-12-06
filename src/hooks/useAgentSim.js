@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AgentSim } from '../sim/agentSim.js'
+import { useLiveRules } from './useLiveRules'
 
 export const TICK_MS = 1600
 
@@ -9,10 +10,14 @@ export const TICK_MS = 1600
  *
  * speed: 0 (clock stopped), 1 or 3 cycles per tick. The clock also stops
  * while `active` is false (console off screen) or the tab is hidden.
+ *
+ * The simulation runs the live agent's current strategy and risk limits
+ * (useLiveRules), so the demo decides the way the real agent does.
  */
 export function useAgentSim({ active = true } = {}) {
+  const rules = useLiveRules()
   const simRef = useRef(null)
-  if (!simRef.current) simRef.current = new AgentSim(7)
+  if (!simRef.current) simRef.current = new AgentSim(7, rules)
   const [snapshot, setSnapshot] = useState(() => simRef.current.snapshot())
   const [speed, setSpeed] = useState(1)
 
@@ -20,6 +25,11 @@ export function useAgentSim({ active = true } = {}) {
     fn(simRef.current)
     setSnapshot(simRef.current.snapshot())
   }, [])
+
+  // When the live agent's rules arrive, use them from the next minute on.
+  useEffect(() => {
+    act((sim) => sim.configure(rules))
+  }, [rules, act])
 
   useEffect(() => {
     if (!active || !speed) return undefined

@@ -6,11 +6,10 @@
  * tvl:        total liquidity in the pool, USD (half of it is the quote side)
  * feeBps:     swap fee, basis points
  * volatility: 0–100, how hard the price has been swinging
- * top10:      share of supply held by the ten largest wallets, %
- * mev:        sandwich-shaped or buy-then-sell activity spotted nearby
- * regime:     how the agent classifies the market right now (see REGIMES)
+ * dPct:       how far the price is from its moving average, %
+ * state:      the market state the live agent's rules would give it (src/lib/agentRules.js)
  */
-export const REGIMES = ['normal', 'trending', 'volatile', 'illiquid', 'abnormal', 'unsafe']
+import { stateLabel } from '../lib/agentRules.js'
 
 export const pools = [
   {
@@ -20,10 +19,9 @@ export const pools = [
     tvl: 420_000,
     feeBps: 30,
     volatility: 22,
-    top10: 18,
-    mev: false,
-    regime: 'normal',
-    note: 'Deep, two-sided flow. Quotes can stay tight.',
+    dPct: -1.6,
+    state: 'calm',
+    note: 'Deep, two-sided flow. The price has dipped below its average.',
   },
   {
     id: 'kiln',
@@ -32,10 +30,9 @@ export const pools = [
     tvl: 210_000,
     feeBps: 30,
     volatility: 30,
-    top10: 24,
-    mev: false,
-    regime: 'normal',
-    note: 'Steady pool with balanced buying and selling.',
+    dPct: 0.4,
+    state: 'calm',
+    note: 'Steady pool, price close to its average.',
   },
   {
     id: 'tide',
@@ -44,10 +41,9 @@ export const pools = [
     tvl: 150_000,
     feeBps: 30,
     volatility: 46,
-    top10: 29,
-    mev: false,
-    regime: 'trending',
-    note: 'Price drifting up on steady buying. The agent does not chase it.',
+    dPct: 2.4,
+    state: 'trending_up',
+    note: 'Price rising on steady buying, now well above its average.',
   },
   {
     id: 'fern',
@@ -56,10 +52,9 @@ export const pools = [
     tvl: 96_000,
     feeBps: 100,
     volatility: 52,
-    top10: 33,
-    mev: false,
-    regime: 'trending',
-    note: 'Higher fee tier and persistent one-sided flow.',
+    dPct: -5.2,
+    state: 'trending_down',
+    note: 'Sustained selling on a higher fee tier. It does not catch a falling price.',
   },
   {
     id: 'orbit',
@@ -68,10 +63,9 @@ export const pools = [
     tvl: 46_000,
     feeBps: 30,
     volatility: 84,
-    top10: 41,
-    mev: true,
-    regime: 'volatile',
-    note: 'Large swings and sandwich-shaped transactions nearby.',
+    dPct: -3.1,
+    state: 'volatile',
+    note: 'Large, fast swings in both directions.',
   },
   {
     id: 'halo',
@@ -80,9 +74,8 @@ export const pools = [
     tvl: 64_000,
     feeBps: 30,
     volatility: 63,
-    top10: 71,
-    mev: true,
-    regime: 'abnormal',
+    dPct: 1.2,
+    state: 'manipulated',
     note: 'Rapid buy-then-sell pattern from a few wallets — a risk signal, not proof.',
   },
   {
@@ -92,10 +85,9 @@ export const pools = [
     tvl: 14_000,
     feeBps: 30,
     volatility: 57,
-    top10: 62,
-    mev: false,
-    regime: 'illiquid',
-    note: 'Shallow reserves. Even small sizes move the price.',
+    dPct: 2.0,
+    state: 'thin',
+    note: 'Shallow reserves. Even small trades move the price.',
   },
   {
     id: 'dusk',
@@ -104,14 +96,13 @@ export const pools = [
     tvl: 9_000,
     feeBps: 30,
     volatility: 92,
-    top10: 88,
-    mev: false,
-    regime: 'unsafe',
-    note: 'Liquidity was pulled in the last hour. The circuit breaker is holding every action.',
+    dPct: -8.0,
+    state: 'unknown',
+    note: 'Liquidity was pulled in the last hour; too little settled data to judge.',
   },
 ]
 
-/** Case-insensitive match on symbol, address or regime. Empty query = everything. */
+/** Case-insensitive match on symbol, address or market state. Empty query = everything. */
 export function searchPools(query) {
   const q = query.trim().toLowerCase().replace(/^\$/, '')
   if (!q) return pools
@@ -119,6 +110,6 @@ export function searchPools(query) {
     (pool) =>
       pool.symbol.toLowerCase().includes(q) ||
       pool.address.toLowerCase().includes(q) ||
-      pool.regime.startsWith(q),
+      stateLabel(pool.state).toLowerCase().startsWith(q),
   )
 }

@@ -94,11 +94,11 @@ export default function Coin({ className = '' }) {
           </div>
 
           <div
-            className={`${face} bg-paper text-ink`}
+            className={`${face} bg-ink text-paper`}
             style={{ transform: `rotateY(180deg) translateZ(${FACE_Z}px)` }}
           >
-            <span className="absolute inset-[5%] rounded-full border border-dashed border-ink/30" />
-            <Mark className="w-2/5" />
+            <span className="absolute inset-[5%] rounded-full border border-dashed border-paper/30" />
+            <Mark dark className="w-1/2" />
           </div>
         </motion.div>
       </div>

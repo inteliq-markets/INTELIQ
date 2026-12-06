@@ -12,11 +12,11 @@ import Console from '../sections/agent/Console'
 import { liveEnabled } from '../api/live'
 
 const loop = [
-  { n: '01', k: 'Observe', v: 'Price, depth, volatility, flow and liquidity changes, every cycle.' },
-  { n: '02', k: 'Classify', v: 'Normal, trending, volatile, illiquid, abnormal or unsafe — with the reason.' },
-  { n: '03', k: 'Decide', v: 'Every candidate action scored: expected edge minus estimated cost.' },
-  { n: '04', k: 'Guard', v: 'Exposure, loss, slippage, integrity and a dry run. One fail blocks it.' },
-  { n: '05', k: 'Learn', v: 'Every outcome logged and scored by what the price did next.' },
+  { n: '01', k: 'Observe', v: 'Price, depth, volatility, the hour’s move and suspicious trades, every minute.' },
+  { n: '02', k: 'Classify', v: 'Calm, trending, thin, volatile, manipulated or unknown. Claude reads it too; the more careful read wins.' },
+  { n: '03', k: 'Decide', v: 'Buy only below the band around its moving average, sell only above it, sized to the pool’s depth.' },
+  { n: '04', k: 'Guard', v: 'Ten risk limits: size, impact, volume share, gaps, daily loss, drawdown. One fail blocks it.' },
+  { n: '05', k: 'Learn', v: 'Every fill scored by the price 5 and 30 minutes later; better settings need a person’s approval.' },
 ]
 
 /** /agent — the decision loop, running live against a simulated market. The real agent is at /app. */
@@ -41,8 +41,9 @@ export default function Agent() {
               </div>
               <Reveal className="max-w-[44ch]">
                 <p className="text-[1.0625rem] leading-relaxed text-ink/70">
-                  Below, {site.name} runs its full loop against a simulated liquidity pool: it reads the
-                  market, prices every option, puts each one through the risk gate — and mostly decides to wait.
+                  Below, {site.name}’s own rules run against a simulated liquidity pool: they read the
+                  market, decide whether the price has moved far enough to trade, put the trade through the risk
+                  limits — and mostly decide to wait.
                   Throw a whale, a sandwich or a liquidity pull at it and see what it does.
                 </p>
                 {liveEnabled && (

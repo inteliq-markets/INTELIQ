@@ -1,8 +1,10 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { shortAddress } from '../config/site'
-import { assess, pct } from '../lib/execution'
+import { assess, money, pct, signedPct } from '../lib/execution'
+import { STATES, stateLabel } from '../lib/agentRules'
 import { pools, searchPools } from '../data/pools'
+import { useLiveRules } from '../hooks/useLiveRules'
 import { Link } from '../lib/router'
 import { ArrowRight, CheckIcon, CloseIcon, SearchIcon } from '../components/Icons'
 import Reveal, { EASE, MaskLine } from '../components/Reveal'
@@ -12,6 +14,7 @@ import SectionLabel from '../components/SectionLabel'
 const TONE = {
   go: 'var(--color-accent)',
   adjust: 'var(--color-paper)',
+  wait: 'color-mix(in srgb, var(--color-paper) 70%, transparent)',
   stop: 'var(--color-secondary-light)',
 }
 
@@ -96,17 +99,18 @@ function Simulator({ pool }) {
   const [side, setSide] = useState('buy')
   const [size, setSize] = useState(1000)
 
-  const result = useMemo(() => assess(pool, side, size), [pool, side, size])
+  const { strategy, limits } = useLiveRules()
+  const result = useMemo(() => assess(pool, side, size, strategy, limits), [pool, side, size, strategy, limits])
   const { path, end } = useMemo(() => tradeGeometry(side, result.d), [side, result.d])
   const color = TONE[result.tone]
   const transition = { duration: 0.8, ease: EASE }
   const sizeLabel = SIZES.find((s) => s.value === size)?.label
 
-  const costs = [
-    { k: 'Swap fee', v: result.cost.fee },
-    { k: 'Price impact', v: result.cost.impact },
-    { k: 'MEV buffer', v: result.cost.mev },
-    { k: 'Total', v: result.cost.total, strong: true },
+  const figures = [
+    { k: 'From average', v: signedPct(pool.dPct) },
+    { k: 'Trade line', v: result.t === null ? '—' : `±${pct(result.t)}` },
+    { k: 'Most at once', v: result.max ? money(result.max) : '—' },
+    { k: 'Price impact', v: `${Math.round(result.impact)} bps`, strong: true },
   ]
 
   return (
@@ -124,7 +128,7 @@ function Simulator({ pool }) {
             >
               ${pool.symbol}
             </motion.span>
-            <span className="label rounded-full border border-paper/20 px-2.5 py-1 text-paper/70">{pool.regime}</span>
+            <span className="label rounded-full border border-paper/20 px-2.5 py-1 text-paper/70">{stateLabel(pool.state)}</span>
           </p>
         </div>
         <div className="text-right">
@@ -147,7 +151,7 @@ function Simulator({ pool }) {
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`Illustrative pool curve for ${pool.symbol}: a ${sizeLabel} ${side} costs about ${pct(result.cost.total)}. Decision: ${result.verdict}.`}
+          aria-label={`Illustrative pool curve for ${pool.symbol}: a ${sizeLabel} ${side} moves the price about ${Math.round(result.impact)} bps. Decision: ${result.verdict}.`}
           className="absolute inset-0 size-full overflow-visible"
         >
           {[0.25, 0.5, 0.75].map((t) => (
@@ -194,7 +198,7 @@ function Simulator({ pool }) {
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-paper/12 pt-5 sm:grid-cols-4">
-        {costs.map((c) => (
+        {figures.map((c) => (
           <div key={c.k}>
             <dt className="label opacity-55">{c.k}</dt>
             <motion.dd
@@ -204,7 +208,7 @@ function Simulator({ pool }) {
               transition={{ duration: 0.4, ease: EASE }}
               className="mt-1.5 font-mono text-lg tabular-nums"
             >
-              {pct(c.v)}
+              {c.v}
             </motion.dd>
           </div>
         ))}
@@ -217,7 +221,7 @@ function Simulator({ pool }) {
         <span className="flex items-center gap-2">
           <motion.span animate={{ backgroundColor: color }} className="h-0.5 w-5 rounded-full" /> This trade
         </span>
-        <span className="ml-auto opacity-70">Illustrative, not market data</span>
+        <span className="ml-auto opacity-70">Example pools · the live agent’s rules</span>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-5 border-t border-paper/12 pt-6">
@@ -245,7 +249,7 @@ function Simulator({ pool }) {
 
 const normalise = (query) => query.trim().toLowerCase().replace(/^\$/, '')
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 0 })
-const RISKY = new Set(['abnormal', 'unsafe'])
+const RISKY = new Set(Object.keys(STATES).filter((state) => STATES[state].alarm))
 
 /** Renders `text` with the part that matches the query marked. */
 function Highlight({ text, query }) {
@@ -288,11 +292,11 @@ function PoolRow({ pool, query, active, selected, id, onSelect, onHover }) {
         </span>
       </span>
       <span
-        className={`shrink-0 font-mono text-[10px] ${RISKY.has(pool.regime) ? 'text-secondary' : 'text-mute'} ${
-          q && pool.regime.startsWith(q) ? 'rounded-[3px] bg-accent text-ink' : ''
+        className={`shrink-0 font-mono text-[10px] ${RISKY.has(pool.state) ? 'text-secondary' : 'text-mute'} ${
+          q && stateLabel(pool.state).toLowerCase().startsWith(q) ? 'rounded-[3px] bg-accent text-ink' : ''
         }`}
       >
-        {pool.regime}
+        {stateLabel(pool.state)}
       </span>
     </li>
   )
@@ -305,12 +309,12 @@ function signalsFor(pool) {
   return [
     { label: 'Depth', value: usd.format(pool.tvl), weight: depth, risky: depth < 35 },
     { label: 'Vol', value: String(pool.volatility), weight: pool.volatility, risky: pool.volatility > 60 },
-    { label: 'Top 10', value: `${pool.top10}%`, weight: pool.top10, risky: pool.top10 > 60 },
+    { label: 'Avg', value: signedPct(pool.dPct), weight: (Math.abs(pool.dPct) / 6) * 100, risky: Math.abs(pool.dPct) > 4 },
   ]
 }
 
 /**
- * Search the example pools (src/data/pools.js) by symbol, address or regime.
+ * Search the example pools (src/data/pools.js) by symbol, address or market state.
  * Arrow keys move through the results, Enter picks one, Esc clears.
  */
 function PoolSearch({ selected, onSelect }) {
@@ -508,9 +512,9 @@ export default function Execution() {
           </div>
           <Reveal className="max-w-[40ch]">
             <p className="text-[1.0625rem] leading-relaxed text-ink/65">
-              Before any trade, the agent estimates fees, price impact and MEV exposure on the pool’s
-              own curve — then executes, splits, waits or stands down. Pick a pool and a size to see
-              what it would do.
+              The live agent buys only when the price is far enough below its moving average and sells
+              only when it is far enough above — the line widens in riskier markets — and sizes every
+              trade to the pool’s depth. Pick a pool, a side and a size to see what it would do.
             </p>
             <Link
               to="/agent"

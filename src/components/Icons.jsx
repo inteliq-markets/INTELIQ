@@ -118,12 +118,14 @@ export function ListIcon(props) {
   )
 }
 
-export function Mark({ className = '' }) {
+/** The INTELIQ logo. The outline follows the text colour; `dark` is the version for dark backgrounds. */
+export const MARK_CYAN = '#00c8dc'
+
+export function Mark({ className = '', dark = false }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 22" aria-hidden className={className}>
-      <circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="23" cy="11" r="10" className="fill-accent" />
-      <circle cx="23" cy="11" r="9.5" fill="none" stroke="currentColor" strokeWidth="2" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35.6 22" aria-hidden className={className}>
+      <circle cx="11" cy="11" r="10" fill={dark ? 'var(--color-ink)' : '#ffffff'} stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="24.6" cy="11" r="10" fill={MARK_CYAN} stroke="currentColor" strokeWidth="1.9" />
     </svg>
   )
 }

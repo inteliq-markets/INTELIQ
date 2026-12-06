@@ -109,7 +109,7 @@ export default function Footer({ index = '05' }) {
 
         <div className="mt-20 flex flex-wrap items-start justify-between gap-6 border-t border-paper/15 pt-6 text-[13px] text-paper/55 md:mt-28">
           <span className="flex items-center gap-2.5 text-paper">
-            <Mark className="h-4 w-auto" />
+            <Mark dark className="h-4 w-auto" />
             {site.name} · Self-learning market making
           </span>
           <p className="max-w-[62ch] leading-relaxed">

@@ -57,19 +57,20 @@ function CountUp({ value, format }) {
   )
 }
 
-function Figure({ label, hint, loading, speed, children }) {
+function Figure({ label, loading, speed, children }) {
   return (
-    <div className="relative px-6 py-10 md:px-12 md:py-16">
-      <p className="label opacity-60">{label}</p>
-      {/* the two figures drift at different speeds inside the panel */}
-      <Parallax speed={speed} className="display mt-6 text-[clamp(4.5rem,13.5vw,14rem)]">
-        {loading ? (
-          <span aria-hidden className="skeleton block h-[0.84em] w-[70%] rounded-2xl" />
-        ) : (
-          children
-        )}
-      </Parallax>
-      <p className="mt-6 max-w-[48ch] text-[0.9375rem] leading-relaxed text-ink/65">{hint}</p>
+    <div className="relative grid gap-x-12 gap-y-6 px-6 py-10 md:items-center md:grid-cols-[minmax(0,1fr)_auto] md:px-12 md:py-16">
+      {/* the label sits on the right, opposite the figure (above it on phones) */}
+      <h3 className="display text-[clamp(2.25rem,5vw,5rem)] leading-[0.95] md:order-2 md:w-min md:text-right">{label}</h3>
+      <div className="min-w-0">
+        <Parallax speed={speed} className="display text-[clamp(4.5rem,12vw,13rem)]">
+          {loading ? (
+            <span aria-hidden className="skeleton block h-[0.84em] w-[70%] rounded-2xl" />
+          ) : (
+            children
+          )}
+        </Parallax>
+      </div>
     </div>
   )
 }
@@ -234,8 +235,7 @@ export default function Stats() {
               className="relative"
             >
               <Figure
-                label="Volume provided"
-                hint={`Total trading volume ${site.name} has provided, across every token it runs for. Real trades with other traders — never wash volume.`}
+                label="Total Volume Generated"
                 loading={loading}
                 speed={0.1}
               >

@@ -14,7 +14,12 @@ const SPEEDS = [
 ]
 
 function Status({ paused, speed }) {
-  const text = paused === 'loss-limit' ? 'Paused · loss limit' : paused ? 'Paused by operator' : speed ? 'Agent running' : 'Clock stopped'
+  const text =
+    {
+      operator: 'Paused by operator',
+      'daily-loss': 'Paused · daily loss limit',
+      drawdown: 'Stopped · drawdown limit',
+    }[paused] ?? (speed ? 'Agent running' : 'Clock stopped')
   const live = !paused && speed
   return (
     <span className="label flex items-center gap-2.5" role="status">
@@ -108,7 +113,7 @@ export default function Console({ index = '02' }) {
       <div className="relative mx-auto max-w-[105rem]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <SectionLabel index={index}>Console</SectionLabel>
-          <p className="label text-paper/45">Simulated · no chain · no real funds</p>
+          <p className="label text-paper/45">Simulated market · the live agent’s rules · no real funds</p>
         </div>
 
         {/* controls */}
@@ -132,7 +137,7 @@ export default function Console({ index = '02' }) {
                 onClick={sim.step}
                 className="cursor-pointer rounded-full px-4 py-2.5 text-[13px] font-medium ring-1 ring-paper/20 hover:ring-paper/50"
               >
-                Step one cycle
+                Step one minute
               </button>
             )}
             <button
@@ -166,9 +171,10 @@ export default function Console({ index = '02' }) {
         </div>
 
         <p className="mt-8 max-w-[90ch] text-[13px] leading-relaxed text-paper/45">
-          Everything here is simulated: the pool, the other traders and every number are made up, and the limits
-          are illustrative. It shows how INTELIQ is designed to decide — observe, classify, price each action, pass
-          the risk gate or don’t — not how a live deployment performs.
+          The pool, the other traders and the stand-in for Claude’s read are made up, and one step is one
+          simulated minute. The rules are the live agent’s own: its market states, its trade line, its sizing and
+          its risk limits{snapshot.rules.live ? ', loaded from the live agent just now' : ''}. It shows how INTELIQ
+          decides, not how a live deployment performs.
         </p>
       </div>
     </section>
