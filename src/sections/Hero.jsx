@@ -1,10 +1,9 @@
 import { useRef } from 'react'
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { site } from '../config/site'
-import { useFitText } from '../hooks/useFitText'
 import Header from '../components/Header'
 import { EASE } from '../components/Reveal'
-import ScrambleText from '../components/ScrambleText'
+import { LogoTagline, TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from '../components/Wordmark'
 import { ArrowRight } from '../components/Icons'
 import { Link } from '../lib/router'
 
@@ -21,12 +20,13 @@ const enter = (hidden, show, transition) => ({
 const PULL = { stiffness: 210, damping: 15, mass: 0.6 }
 
 /**
- * Three nested layers per letter:
+ * One letter of the title image (a slice of it, see TitleSlice), placed over
+ * its own columns. Three nested layers per letter:
  *   scroll   — leaves the viewport at its own pace and tilt
  *   displace — stretches and leans while the pointer is near (see `cursor`)
  *   mask     — the letter rises out of it on entrance
  */
-function Letter({ char, index, progress, cursor }) {
+function Letter({ letter, index, progress, cursor }) {
   const y = useTransform(progress, [0, 1], [0, -30 - ((index * 53) % 130)])
   const rotate = useTransform(progress, [0, 1], [0, (index % 2 ? 1 : -1) * (2 + (index % 3) * 2)])
 
@@ -60,14 +60,14 @@ function Letter({ char, index, progress, cursor }) {
   const push = useTransform(lean, (v) => v * -8)
 
   return (
-    <motion.span style={{ y, rotate }} className="inline-block">
-      <motion.span style={{ scaleY, y: lift, skewX, x: push }} className="inline-block origin-bottom">
-        <span className="inline-block overflow-hidden pt-[0.05em]">
+    <motion.span style={{ y, rotate, left: `${letter.from}%`, width: `${letter.to - letter.from}%` }} className="absolute inset-y-0">
+      <motion.span style={{ scaleY, y: lift, skewX, x: push }} className="absolute inset-0 origin-bottom">
+        <span className="absolute inset-0 overflow-hidden">
           <motion.span
-            className="inline-block"
+            className="absolute inset-0"
             {...enter({ y: '106%' }, { y: 0 }, { duration: 1.2, ease: EASE, delay: 0.1 + index * 0.07 })}
           >
-            {char}
+            <TitleSlice letter={letter} />
           </motion.span>
         </span>
       </motion.span>
@@ -136,7 +136,7 @@ function Drift({ pointer, depth, className = '', children }) {
  */
 export default function Hero({ ready = true }) {
   const ref = useRef(null)
-  const { boxRef, textRef } = useFitText({ maxHeightRatio: 0.44 })
+  const textRef = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
 
   const actionsY = useTransform(scrollYProgress, [0, 1], [0, -90])
@@ -184,7 +184,6 @@ export default function Hero({ ready = true }) {
     py.set(((event.clientY - rect.top) / rect.height - 0.5) * 2)
   }
 
-  const letters = site.name.toUpperCase().split('')
 
   return (
     <motion.section
@@ -207,16 +206,21 @@ export default function Hero({ ready = true }) {
       <div className="relative z-10 mx-auto w-full max-w-[105rem] px-5 pt-24 md:px-10 md:pt-28">
         <Drift pointer={pointer} depth={7}>
           <h1
-            ref={boxRef}
             aria-label={site.name}
             onPointerEnter={onTitleEnter}
             onPointerMove={onTitleMove}
             onPointerLeave={onTitleLeave}
-            className="w-full"
+            className="w-full text-center"
           >
-            <span ref={textRef} aria-hidden className="display inline-block whitespace-nowrap text-[22vw]">
-              {letters.map((char, i) => (
-                <Letter key={`${char}-${i}`} char={char} index={i} progress={scrollYProgress} cursor={cursor} />
+            {/* the title image, letter by letter: as wide as the page, but never taller than 40% of the screen, so the buttons stay in view */}
+            <span
+              ref={textRef}
+              aria-hidden
+              className="relative mx-auto mt-4 block md:mt-10"
+              style={{ aspectRatio: `${TITLE_ASPECT}`, width: `min(100%, calc(40svh * ${TITLE_ASPECT}))` }}
+            >
+              {TITLE_LETTERS.map((letter, i) => (
+                <Letter key={letter.from} letter={letter} index={i} progress={scrollYProgress} cursor={cursor} />
               ))}
             </span>
           </h1>
@@ -230,11 +234,10 @@ export default function Hero({ ready = true }) {
           <motion.div
             {...enter({ opacity: 0 }, { opacity: 1 }, { duration: 0.8, delay: 0.45 })}
             // one line at every width: tighter type and a shorter rule on phones
-            className="label flex max-w-full items-center justify-center gap-2 text-center leading-[1.7] max-sm:text-[10px] max-sm:tracking-[0.06em] sm:gap-3 sm:whitespace-nowrap"
+            // the logo's line under the name
+            className="text-center text-[clamp(0.7rem,1.35vw,1.15rem)] text-ink/70 sm:whitespace-nowrap"
           >
-            <span className="opacity-50">(00)</span>
-            <span aria-hidden className="h-px w-4 shrink-0 bg-ink/30 sm:w-8" />
-            <ScrambleText text={site.tagline} active={ready} />
+            <LogoTagline />
           </motion.div>
 
           {/* the two ways in: watch it decide, or read how it works */}

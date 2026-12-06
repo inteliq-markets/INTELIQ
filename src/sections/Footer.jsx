@@ -1,5 +1,6 @@
 import { site } from '../config/site'
 import { GitHubIcon, Mark, XIcon } from '../components/Icons'
+import { Wordmark } from '../components/Wordmark'
 
 // X is the only social channel; GitHub is where the code lives.
 const socials = [
@@ -17,7 +18,9 @@ export default function Footer() {
           <div className="flex items-center gap-3">
             <Mark dark className="h-7 w-auto md:h-8" />
             <div>
-              <p className="display text-[1.75rem] leading-none md:text-[2rem]">{site.name}</p>
+              <p>
+                <Wordmark tone="light" className="h-8 md:h-9" />
+              </p>
               <p className="mt-1.5 text-[13px] text-paper/55">Self-learning market making</p>
             </div>
           </div>

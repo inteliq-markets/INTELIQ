@@ -4,6 +4,8 @@
   --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+  /* the logo's face: the lowercase name and its tagline */
+  --font-wordmark: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
 
   /*
    * Palette: cool white · midnight · teal cyan · ice blue · gray cyan.

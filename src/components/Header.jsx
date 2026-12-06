@@ -3,6 +3,7 @@ import { site } from '../config/site'
 import { Link, navigate, usePath } from '../lib/router'
 import { scrollToY } from '../lib/smoothScroll'
 import { ArrowUpRight, Mark } from './Icons'
+import { Wordmark } from './Wordmark'
 import { EASE } from './Reveal'
 
 /**
@@ -32,7 +33,7 @@ export default function Header() {
           aria-label={`${site.name} — home`}
         >
           <Mark className="h-5 w-auto" />
-          <span className="text-[1.0625rem] font-semibold tracking-tight">{site.name}</span>
+          <Wordmark className="h-[1.3rem]" />
         </a>
 
         <Link

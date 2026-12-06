@@ -3,11 +3,14 @@ import { AnimatePresence, animate, motion } from 'motion/react'
 import { site } from '../config/site'
 import { lockScroll, unlockScroll } from '../lib/smoothScroll'
 import { EASE } from './Reveal'
+import { MARK_CYAN } from './Icons'
+import { LogoTagline, TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from './Wordmark'
 
 const HOLD_SECONDS = 2
 
 /**
- * Short opening sequence: the two rings of the mark meet, the name rises,
+ * Short opening sequence: the two discs of the logo meet, the name rises in
+ * the title image (letter by letter),
  * then two curtains lift one after the other. Click or press any key to skip.
  * `onDone` fires as the curtains start to lift.
  */
@@ -45,8 +48,6 @@ export default function Intro({ onDone }) {
     if (!show) onDone()
   }, [show, onDone])
 
-  const letters = site.name.toUpperCase().split('')
-
   return (
     <AnimatePresence>
       {/* follower curtain — lifts a beat after the lead one */}
@@ -77,41 +78,47 @@ export default function Intro({ onDone }) {
           >
             <div className="relative h-14 w-[5.4rem] md:h-16 md:w-[6.2rem]">
               <motion.span
-                className="absolute left-0 top-0 aspect-square h-full rounded-full border-[5px] border-paper"
+                className="absolute left-0 top-0 aspect-square h-full rounded-full bg-paper"
                 initial={{ x: '-140%', opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 0.9, ease: EASE }}
               />
               <motion.span
-                className="absolute right-0 top-0 aspect-square h-full rounded-full border-[5px] border-paper bg-accent"
+                className="absolute right-0 top-0 aspect-square h-full rounded-full shadow-[0_0_0_5px_var(--color-ink)]"
+                style={{ background: MARK_CYAN }}
                 initial={{ x: '140%', opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 0.9, ease: EASE, delay: 0.12 }}
               />
             </div>
 
-            <p aria-hidden className="display mt-8 flex text-[clamp(3.75rem,13vw,9.5rem)]">
-              {letters.map((char, i) => (
-                <span key={`${char}-${i}`} className="inline-block overflow-hidden pt-[0.05em]">
+            {/* the title image, rising letter by letter */}
+            <div aria-hidden className="relative mt-8 w-[min(82vw,36rem)]" style={{ aspectRatio: `${TITLE_ASPECT}` }}>
+              {TITLE_LETTERS.map((letter, i) => (
+                <span
+                  key={letter.from}
+                  className="absolute inset-y-0 overflow-hidden"
+                  style={{ left: `${letter.from}%`, width: `${letter.to - letter.from}%` }}
+                >
                   <motion.span
-                    className="inline-block"
+                    className="absolute inset-0"
                     initial={{ y: '106%' }}
                     animate={{ y: 0 }}
-                    transition={{ duration: 0.9, ease: EASE, delay: 0.4 + i * 0.05 }}
+                    transition={{ duration: 0.9, ease: EASE, delay: 0.4 + i * 0.06 }}
                   >
-                    {char}
+                    <TitleSlice letter={letter} tone="light" />
                   </motion.span>
                 </span>
               ))}
-            </p>
+            </div>
 
             <motion.p
-              className="label mt-6 text-paper/60"
+              className="mt-7 text-[clamp(0.7rem,1.5vw,1.05rem)] text-paper/75"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE, delay: 1 }}
             >
-              {site.tagline}
+              <LogoTagline />
             </motion.p>
           </motion.div>
 

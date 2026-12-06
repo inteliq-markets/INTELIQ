@@ -4,6 +4,7 @@ import { liveEnabled } from '../api/live'
 import { site } from '../config/site'
 import { Link, navigate } from '../lib/router'
 import { GitHubIcon, Mark } from '../components/Icons'
+import { Wordmark } from '../components/Wordmark'
 import { LiveProvider, useLive, useSymbols } from '../app/LiveContext'
 import { ConnBadge, Panel, TabErrorBoundary, useNow } from '../app/ui'
 import { ago } from '../app/lib/format'
@@ -30,7 +31,7 @@ function TopBar() {
       <div className="flex items-center gap-3">
         <Link to="/" className="flex items-center gap-2.5" aria-label={`${site.name} — back to the site`}>
           <Mark className="h-5 w-auto" />
-          <span className="text-[17px] font-semibold tracking-tight">{site.name}</span>
+          <Wordmark className="h-[1.3rem]" />
         </Link>
         <span aria-hidden className="text-ink/30">
           /
