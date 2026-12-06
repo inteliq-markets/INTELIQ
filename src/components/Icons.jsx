@@ -124,7 +124,7 @@ export const MARK_CYAN = '#00c8dc'
 export function Mark({ className = '', dark = false }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35.6 22" aria-hidden className={className}>
-      <circle cx="11" cy="11" r="10" fill={dark ? 'var(--color-ink)' : '#ffffff'} stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="11" cy="11" r="10" fill={dark ? 'none' : '#ffffff'} stroke="currentColor" strokeWidth="1.9" />
       <circle cx="24.6" cy="11" r="10" fill={MARK_CYAN} stroke="currentColor" strokeWidth="1.9" />
     </svg>
   )

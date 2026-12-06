@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import { animate, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
-import { site } from '../config/site'
 import { Mark } from './Icons'
 
 const RIM = Array.from({ length: 17 }, (_, i) => i - 8) // stacked discs fake the rim
@@ -77,8 +76,9 @@ export default function Coin({ className = '' }) {
             />
           ))}
 
-          <div className={`${face} bg-accent text-ink`} style={{ transform: `translateZ(${FACE_Z}px)` }}>
-            <span className="absolute inset-[5%] rounded-full border border-ink/20" />
+          {/* front: the logo in dark mode */}
+          <div className={`${face} bg-ink-soft text-paper`} style={{ transform: `translateZ(${FACE_Z}px)` }}>
+            <span className="absolute inset-[5%] rounded-full border border-paper/15" />
             <svg viewBox="0 0 120 120" className="absolute inset-0 animate-spin-slow">
               <defs>
                 <path id="seal-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
@@ -90,15 +90,16 @@ export default function Coin({ className = '' }) {
                 </textPath>
               </text>
             </svg>
-            <span className="display text-[calc(var(--coin)*0.33)]">${site.ticker.slice(0, 1)}</span>
+            <Mark dark className="w-[46%]" />
           </div>
 
+          {/* back: the logo in light mode */}
           <div
-            className={`${face} bg-ink text-paper`}
+            className={`${face} bg-paper text-ink`}
             style={{ transform: `rotateY(180deg) translateZ(${FACE_Z}px)` }}
           >
-            <span className="absolute inset-[5%] rounded-full border border-dashed border-paper/30" />
-            <Mark dark className="w-1/2" />
+            <span className="absolute inset-[5%] rounded-full border border-dashed border-ink/30" />
+            <Mark className="w-1/2" />
           </div>
         </motion.div>
       </div>
