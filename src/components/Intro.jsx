@@ -4,7 +4,7 @@ import { site } from '../config/site'
 import { lockScroll, unlockScroll } from '../lib/smoothScroll'
 import { EASE } from './Reveal'
 import { MARK_CYAN } from './Icons'
-import { LogoTagline, TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from './Wordmark'
+import { TITLE_ASPECT, TITLE_LETTERS, TitleSlice } from './Wordmark'
 
 const HOLD_SECONDS = 2
 
@@ -112,14 +112,6 @@ export default function Intro({ onDone }) {
               ))}
             </div>
 
-            <motion.p
-              className="mt-7 text-[clamp(0.7rem,1.5vw,1.05rem)] text-paper/75"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE, delay: 1 }}
-            >
-              <LogoTagline />
-            </motion.p>
           </motion.div>
 
           <motion.div
