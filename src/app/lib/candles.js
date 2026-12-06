@@ -15,7 +15,8 @@ export const TIMEFRAMES = [
   { id: '1d', label: '1d', ms: 24 * 60 * 60_000 },
 ]
 
-export const MAX_CANDLES = 60 // the most candles on screen
+export const MAX_CANDLES = 360 // the most candles built: zooming out shows up to this many
+export const VIEW_CANDLES = 120 // how many show before any zoom
 export const MIN_SLOTS = 24 // a young pool still gets a full-width chart, filled from the right
 
 /** The earliest time the chart can show for this candle size: older swaps aren't needed. */

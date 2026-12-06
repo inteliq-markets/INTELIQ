@@ -167,7 +167,7 @@ function MarketPanel({ market, status, sym, now, threshold }) {
 
       <div className="relative mt-4 flex h-[clamp(24rem,58vh,36rem)] flex-col">
         {candles.length ? (
-          <CandleChart candles={shown} intervalMs={tf.ms} sym={sym} format={formatCap} mode={mode.id} />
+          <CandleChart key={tf.id} candles={shown} intervalMs={tf.ms} sym={sym} format={formatCap} mode={mode.id} />
         ) : (
           <p className="grid h-full place-items-center text-[14px] text-ink/55">
             {swaps.status === 'error' ? 'Couldn’t load the pool’s trades.' : swaps.status === 'loading' ? 'Loading the pool’s trades…' : 'No trades in the pool yet.'}
@@ -182,15 +182,8 @@ function MarketPanel({ market, status, sym, now, threshold }) {
           </>
         )}
         Each {mode.id === 'line' ? 'point' : 'candle'} is {CANDLE_WORDS[tf.id]} of swaps in the pool
-        {mode.id === 'line' ? '' : ': teal when it closed higher, rose when lower'}. Bars underneath: volume.{' '}
-        <b className="font-semibold" style={{ color: UP_DEEP }}>
-          B
-        </b>{' '}
-        and{' '}
-        <b className="font-semibold" style={{ color: DOWN }}>
-          S
-        </b>
-        : INTELIQ’s own buys and sells.
+        {mode.id === 'line' ? '' : ': teal when it closed higher, rose when lower, a thin line when nobody traded'}. Bars underneath: volume.{' '}
+        <b style={{ color: UP_DEEP }}>▲</b> and <b style={{ color: DOWN }}>▼</b>: INTELIQ’s own buys and sells. Scroll on the chart to zoom, drag to move back in time.
       </p>
     </Panel>
   )
