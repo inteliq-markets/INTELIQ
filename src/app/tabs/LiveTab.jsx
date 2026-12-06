@@ -7,7 +7,7 @@ import { Chip, Meter, Panel, useNow } from '../ui'
 import CandleChart, { DOWN, UP, UP_DEEP } from '../CandleChart'
 import { usePoolSwaps } from '../usePoolSwaps'
 import { useMarketCap } from '../useMarketCap'
-import { TIMEFRAMES, buildCandles, neededSince } from '../lib/candles'
+import { TIMEFRAMES, tradeCandles } from '../lib/candles'
 import { ago, clock, fmtAmount, fmtPrice, pct, signedAmount, signedPct, toNum } from '../lib/format'
 import { KIND, describe, stateOf } from '../lib/words'
 
@@ -69,13 +69,9 @@ function Segmented({ label, options, value, onChange }) {
 function MarketPanel({ market, status, sym, now, threshold }) {
   const [tf, setTf] = useState(TIMEFRAMES.find((t) => t.id === '1m'))
   const [mode, setMode] = useState(CHART_MODES[0])
-  const minute = Math.floor(now / 60_000) * 60_000
-  // seconds-long candles need fresher trades
-  const swaps = usePoolSwaps(neededSince(tf.ms, minute), { everyMs: tf.ms < 60_000 ? 5_000 : 15_000 })
-  const candles = useMemo(
-    () => buildCandles(swaps.items, { intervalMs: tf.ms, now, live: market ? { at: market.at, mid: market.mid } : null }),
-    [swaps.items, tf.ms, now, market],
-  )
+  // every swap in the pool (it is young: a few hundred so far); seconds-long candles need fresher ones
+  const swaps = usePoolSwaps(0, { everyMs: tf.ms < 60_000 ? 5_000 : 15_000 })
+  const candles = useMemo(() => tradeCandles(swaps.items, { intervalMs: tf.ms }), [swaps.items, tf.ms])
   // The chart shows market cap: price × supply, in dollars when the quote's dollar price is known.
   const { supply, quoteUsd } = useMarketCap({ token: status?.token, tokenDecimals: status?.pool?.tokenDecimals, quoteSymbol: sym.quote })
   const mult = supply ? supply * (quoteUsd ?? 1) : 1
@@ -182,7 +178,7 @@ function MarketPanel({ market, status, sym, now, threshold }) {
           </>
         )}
         Each {mode.id === 'line' ? 'point' : 'candle'} is {CANDLE_WORDS[tf.id]} of swaps in the pool
-        {mode.id === 'line' ? '' : ': teal when it closed higher, rose when lower, a thin line when nobody traded'}. Bars underneath: volume.{' '}
+        {mode.id === 'line' ? '' : ': teal when it closed higher, rose when lower'}, and only when somebody traded. Bars underneath: volume.{' '}
         <b style={{ color: UP_DEEP }}>▲</b> and <b style={{ color: DOWN }}>▼</b>: INTELIQ’s own buys and sells. Scroll on the chart to zoom, drag to move back in time.
       </p>
     </Panel>

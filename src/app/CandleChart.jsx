@@ -401,13 +401,14 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
           onPointerUp={() => {
             drag.current = null
           }}
+          onPointerCancel={() => {
+            drag.current = null
+          }}
           onPointerMove={(e) => {
             if (drag.current) {
-              const shift = Math.round((e.clientX - drag.current.x) / slot)
-              setView((v) => ({
-                ...v,
-                end: Math.max(0, Math.min(total - count, drag.current.end + shift)),
-              }))
+              // read the drag now: by the time React applies the update, the pointer may be up
+              const next = Math.max(0, Math.min(total - count, drag.current.end + Math.round((e.clientX - drag.current.x) / slot)))
+              setView((v) => ({ ...v, end: next }))
               setHover(null)
               return
             }
