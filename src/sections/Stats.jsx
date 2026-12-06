@@ -59,20 +59,15 @@ function CountUp({ value, format }) {
 
 function Figure({ label, loading, speed, className = '', children }) {
   return (
-    <div
-      className={`relative grid gap-x-12 gap-y-6 px-6 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-12 md:py-16 ${className}`}
-    >
-      {/* the label sits on the right, opposite the figure (above it on phones) */}
-      <h3 className="display text-[clamp(2.25rem,5vw,5rem)] leading-[0.95] md:order-2 md:w-min md:text-right">{label}</h3>
-      <div className="min-w-0">
-        <Parallax speed={speed} className="display text-[clamp(4.5rem,12vw,13rem)]">
-          {loading ? (
-            <span aria-hidden className="skeleton block h-[0.84em] w-[70%] rounded-2xl" />
-          ) : (
-            children
-          )}
-        </Parallax>
-      </div>
+    <div className={`relative min-w-0 px-6 py-10 md:px-12 md:py-16 ${className}`}>
+      <h3 className="display text-[clamp(1.75rem,3vw,3rem)] leading-[0.95] md:min-h-[1.9em] lg:min-h-0">{label}</h3>
+      <Parallax speed={speed} className="display mt-6 text-[clamp(4rem,11vw,12rem)] md:mt-10">
+        {loading ? (
+          <span aria-hidden className="skeleton block h-[0.84em] w-[70%] rounded-2xl" />
+        ) : (
+          children
+        )}
+      </Parallax>
     </div>
   )
 }
@@ -234,7 +229,7 @@ export default function Stats() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
               aria-busy={loading}
-              className="relative"
+              className="relative grid md:grid-cols-2"
             >
               <Figure label="Daily Volume" loading={loading} speed={0.06}>
                 {data?.dailyVolumeUsd != null ? (
@@ -243,7 +238,7 @@ export default function Stats() {
                   (data || status === 'unavailable') && '—'
                 )}
               </Figure>
-              <Figure label="Total Volume Generated" loading={loading} speed={0.1} className="border-t border-ink/15">
+              <Figure label="Total Volume Generated" loading={loading} speed={0.1} className="border-t border-ink/15 md:border-l md:border-t-0">
                 {data ? <CountUp value={data.volumeUsd} format={formatVolume} /> : status === 'unavailable' && '—'}
               </Figure>
             </motion.div>
