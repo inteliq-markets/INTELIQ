@@ -19,7 +19,7 @@ const DEGREES_PER_PX = 0.45 // one full turn for every 800px scrolled
  * `className`), so the lettering scales with it.
  */
 export default function Coin({ className = '' }) {
-  const text = `${site.chain} · Adaptive liquidity · `.toUpperCase()
+  const text = 'Self-learning · Adaptive liquidity · '.toUpperCase()
 
   const { scrollY } = useScroll()
   const scrolled = useSpring(scrollY, { stiffness: 70, damping: 20, mass: 0.6 })

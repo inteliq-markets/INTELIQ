@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll } from 'motion/react'
-import { site } from '../config/site'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { scrollToY } from '../lib/smoothScroll'
 import { EASE, MaskLine } from '../components/Reveal'
@@ -17,7 +16,7 @@ const steps = [
   {
     n: '01',
     title: 'Observe',
-    body: `Read the pool on ${site.chain} — reserves, depth, fees, flow, volatility — and classify it: normal, trending, volatile, illiquid, abnormal or unsafe.`,
+    body: `Read the pool — reserves, depth, fees, flow, volatility — and classify it: normal, trending, volatile, illiquid, abnormal or unsafe.`,
     focus: 'pool',
     color: 'var(--color-step-1)',
   },
@@ -52,7 +51,7 @@ const NODES = {
     kind: 'wallet',
     label: 'Pool',
     title: 'The pool',
-    info: `A token’s liquidity pool on ${site.chain}. Its reserves, swaps and fees are all on-chain.`,
+    info: `A token’s liquidity pool. Its reserves, swaps and fees are all on-chain.`,
   },
   p1: { kind: 'long', label: 'Depth', title: 'Depth', info: 'How much size the pool can take before the price moves.' },
   p2: { kind: 'long', label: 'Flow', title: 'Flow', info: 'Who is buying and selling, how fast, and how one-sided it is.' },

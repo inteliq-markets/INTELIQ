@@ -29,10 +29,10 @@ export const pages = [
     slug: 'welcome',
     group: 'Getting started',
     title: 'Welcome to INTELIQ',
-    description: 'A self-learning intelligence for smarter market making — on Montra, on Elysium.',
+    description: 'A self-learning intelligence for smarter market making.',
     blocks: [
       {
-        p: 'INTELIQ is an autonomous, AI-powered market maker for tokens launched on **Montra**, on the **Elysium** chain. It studies liquidity, price movements, buying and selling pressure and its own trades — and uses what it learns to make better decisions over time.',
+        p: 'INTELIQ is an autonomous, AI-powered market maker for tokens. It studies liquidity, price movements, buying and selling pressure and its own trades — and uses what it learns to make better decisions over time.',
       },
       {
         p: 'Unlike a market-making bot that runs one fixed strategy, INTELIQ adapts to changing market conditions, learns from every execution, and aims to provide healthier liquidity while managing risk intelligently.',
@@ -190,7 +190,7 @@ export const pages = [
     description: 'How a trade is priced before it happens — and why most aren’t made.',
     blocks: [
       {
-        p: 'Montra pools are automated market makers (AMMs): a trade moves the price along the pool’s curve. INTELIQ accounts for that directly — it never assumes order-book behaviour.',
+        p: 'The pools INTELIQ trades in are automated market makers (AMMs): a trade moves the price along the pool’s curve. INTELIQ accounts for that directly — it never assumes order-book behaviour.',
       },
       { h2: 'What it estimates' },
       {
@@ -262,7 +262,7 @@ export const pages = [
             ['Learning', 'Features, outcome analysis, model training, offline evaluation, strategy comparison'],
             ['Market-making engine', 'Quote calculation, spread control, inventory targets, order sizing, scheduling'],
             ['Risk and safety', 'Hard limits, trade validation, exposure controls, circuit breakers, signing permissions'],
-            ['Elysium execution', 'Read chain state, simulate transactions, submit approved ones, reconcile results'],
+            ['On-chain execution', 'Read chain state, simulate transactions, submit approved ones, reconcile results'],
             ['Monitoring and audit', 'Results, inventory, execution quality, system health, decision logs, alerts'],
           ],
         },
@@ -275,7 +275,7 @@ export const pages = [
     slug: 'creators',
     group: 'For creators',
     title: 'INTELIQ for your token',
-    description: 'Coming soon: a version for other creators and developers on Montra.',
+    description: 'Coming soon: a version for other creators and developers.',
     blocks: [
       {
         hint: 'For now INTELIQ only works on our own token. The version for other creators is coming soon: we just need to improve it first.',
@@ -369,7 +369,7 @@ export const pages = [
       { p: 'Token markets can move fast and lose liquidity suddenly. INTELIQ manages risk; it cannot remove it. Funds can lose value even when every rule is followed.' },
       { h2: 'Development status' },
       {
-        p: 'INTELIQ is in development and not yet audited. It’s training on our own token now; live trading on our token comes next, starting small, and the version for other creators after that. Integrations with Elysium and Montra, contract behaviour and limits are confirmed as each stage goes live.',
+        p: 'INTELIQ is in development and not yet audited. It’s training on our own token now; live trading on our token comes next, starting small, and the version for other creators after that. Chain and launchpad integrations, contract behaviour and limits are confirmed as each stage goes live.',
       },
       { h2: 'No promise of returns' },
       { p: 'INTELIQ aims for better execution and market quality. It does not promise price appreciation, volume targets or profit.' },
@@ -478,7 +478,7 @@ export const pages = [
           head: ['Term', 'Meaning'],
           rows: [
             ['AMM', 'Automated market maker: a pool that prices trades with a formula instead of an order book'],
-            ['Bonding curve', 'How Montra prices a new token before it graduates to a pool'],
+            ['Bonding curve', 'How a launchpad prices a new token before it graduates to a pool'],
             ['Spread', 'The gap between buying and selling prices'],
             ['Price impact', 'How far a trade moves the pool’s price'],
             ['Slippage', 'The difference between the expected and the actual price of a trade'],

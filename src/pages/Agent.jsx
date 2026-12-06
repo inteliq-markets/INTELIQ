@@ -41,7 +41,7 @@ export default function Agent() {
               </div>
               <Reveal className="max-w-[44ch]">
                 <p className="text-[1.0625rem] leading-relaxed text-ink/70">
-                  Below, {site.name} runs its full loop against a simulated {site.launchpad} pool on {site.chain}: it reads the
+                  Below, {site.name} runs its full loop against a simulated liquidity pool: it reads the
                   market, prices every option, puts each one through the risk gate — and mostly decides to wait.
                   Throw a whale, a sandwich or a liquidity pull at it and see what it does.
                 </p>

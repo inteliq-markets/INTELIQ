@@ -5,14 +5,14 @@
 <h1 align="center">INTELIQ</h1>
 
 <p align="center">
-  A self-learning intelligence for smarter market making, on <b>Montra</b> (Elysium).
+  A self-learning intelligence for smarter market making.
 </p>
 
 ---
 
 INTELIQ is an autonomous, AI-powered market maker. It studies liquidity, price moves, buying and selling pressure and its own trades, and uses what it learns to make better decisions over time.
 
-Right now it runs on one token only, **our own**, where it is training and learning from every move it makes. A version for other creators and developers on Montra is coming soon.
+Right now it runs on one token only, **our own**, where it is training and learning from every move it makes. A version for other creators and developers is coming soon.
 
 This repository is the website: the overview, the live app that shows the agent as it works, an interactive demo, and the docs.
 

@@ -31,7 +31,7 @@ export default function Creators() {
           </div>
           <Reveal className="max-w-[42ch]">
             <p className="text-[1.0625rem] leading-relaxed text-ink/65">
-              Right now {site.name} is training on one token only: our own, on {site.launchpad}. It learns from every
+              Right now {site.name} is training on one token only: our own. It learns from every
               move it makes there while we keep improving it. The version for other creators and developers comes out
               once it’s ready.
             </p>

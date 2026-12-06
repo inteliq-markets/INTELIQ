@@ -235,7 +235,7 @@ export default function Stats() {
             >
               <Figure
                 label="Volume provided"
-                hint={`Total trading volume ${site.name} has provided, across every ${site.launchpad} token it runs for. Real trades with other traders — never wash volume.`}
+                hint={`Total trading volume ${site.name} has provided, across every token it runs for. Real trades with other traders — never wash volume.`}
                 loading={loading}
                 speed={0.1}
               >

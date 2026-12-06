@@ -5,7 +5,7 @@
 export const faq = [
   {
     q: 'What is INTELIQ?',
-    a: 'An autonomous, AI-powered market maker for tokens launched on Montra, on Elysium. It studies liquidity, price movements, buying and selling pressure and its own trades, and uses what it learns to make better decisions over time.',
+    a: 'An autonomous, AI-powered market maker for tokens. It studies liquidity, price movements, buying and selling pressure and its own trades, and uses what it learns to make better decisions over time.',
   },
   {
     q: 'How is it different from a normal market-making bot?',
@@ -13,7 +13,7 @@ export const faq = [
   },
   {
     q: 'Who is it for?',
-    a: 'Creators and developers who launched a token on Montra. For now, though, it only works on our own token: that’s where it’s training while we keep improving it.',
+    a: 'Token creators and developers. For now, though, it only works on our own token: that’s where it’s training while we keep improving it.',
   },
   {
     q: 'Can I use it on my own token?',

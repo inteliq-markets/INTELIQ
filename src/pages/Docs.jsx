@@ -447,7 +447,7 @@ export default function Docs({ path }) {
       <footer className="border-t border-ink/10">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[0.875rem] text-ink/55 md:px-10">
           <span className="flex items-center gap-2.5 text-ink">
-            <Mark className="h-4 w-auto" /> {site.name} · {site.launchpad} · {site.chain}
+            <Mark className="h-4 w-auto" /> {site.name} · Self-learning market making
           </span>
           <span className="flex items-center gap-5">
             <a href={site.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-ink">GitHub</a>

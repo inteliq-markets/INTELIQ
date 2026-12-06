@@ -26,6 +26,6 @@ export const phases = [
     n: '04',
     status: 'soon',
     title: 'Open to other developers',
-    body: 'A version for other creators and developers on Montra, so they can run it on their own tokens.',
+    body: 'A version for other creators and developers, so they can run it on their own tokens.',
   },
 ]

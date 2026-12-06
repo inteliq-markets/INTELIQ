@@ -8,9 +8,8 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react'
-import { site } from '../config/site'
 
-const items = ['Observe', 'Decide', 'Guard', 'Learn', 'Real liquidity', 'No wash volume', site.launchpad, site.chain]
+const items = ['Observe', 'Decide', 'Guard', 'Learn', 'Real liquidity', 'No wash volume', 'Risk-aware', 'Self-learning']
 
 const wrap = (min, max, v) => {
   const range = max - min
