@@ -57,9 +57,11 @@ function CountUp({ value, format }) {
   )
 }
 
-function Figure({ label, loading, speed, children }) {
+function Figure({ label, loading, speed, className = '', children }) {
   return (
-    <div className="relative grid gap-x-12 gap-y-6 px-6 py-10 md:items-center md:grid-cols-[minmax(0,1fr)_auto] md:px-12 md:py-16">
+    <div
+      className={`relative grid gap-x-12 gap-y-6 px-6 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-12 md:py-16 ${className}`}
+    >
       {/* the label sits on the right, opposite the figure (above it on phones) */}
       <h3 className="display text-[clamp(2.25rem,5vw,5rem)] leading-[0.95] md:order-2 md:w-min md:text-right">{label}</h3>
       <div className="min-w-0">
@@ -102,7 +104,7 @@ function ErrorState({ message, onRetry }) {
     >
       <p className="display text-[clamp(3rem,8vw,7rem)]">No signal.</p>
       <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-ink/70">
-        We couldn’t load the volume figure. {message} Nothing is wrong on your side — try
+        We couldn’t load the volume figures. {message} Nothing is wrong on your side — try
         again.
       </p>
       <RetryButton onRetry={onRetry} />
@@ -111,8 +113,8 @@ function ErrorState({ message, onRetry }) {
 }
 
 /**
- * The volume INTELIQ has provided, across every token it runs for. The number
- * comes from src/api/stats.js (GET /stats).
+ * The volume INTELIQ has generated, across every token it runs for: the last
+ * 24 hours and the total. Both come from src/api/stats.js (GET /stats).
  */
 export default function Stats() {
   const { status, data, error, retry } = useStats()
@@ -234,11 +236,14 @@ export default function Stats() {
               aria-busy={loading}
               className="relative"
             >
-              <Figure
-                label="Total Volume Generated"
-                loading={loading}
-                speed={0.1}
-              >
+              <Figure label="Daily Volume" loading={loading} speed={0.06}>
+                {data?.dailyVolumeUsd != null ? (
+                  <CountUp value={data.dailyVolumeUsd} format={formatVolume} />
+                ) : (
+                  (data || status === 'unavailable') && '—'
+                )}
+              </Figure>
+              <Figure label="Total Volume Generated" loading={loading} speed={0.1} className="border-t border-ink/15">
                 {data ? <CountUp value={data.volumeUsd} format={formatVolume} /> : status === 'unavailable' && '—'}
               </Figure>
             </motion.div>

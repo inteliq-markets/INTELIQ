@@ -1,9 +1,12 @@
 /**
- * Stats — the total trading volume INTELIQ has provided, across every token
- * it runs for.
+ * Stats — the trading volume INTELIQ has generated, across every token it
+ * runs for: in the last 24 hours, and in total.
  *
  *   GET {VITE_API_URL}/stats
- *   → { "volumeUsd": 4820000, "updatedAt": "2026-11-28T12:00:00Z" }
+ *   → { "dailyVolumeUsd": 186400, "volumeUsd": 4820000, "updatedAt": "2026-11-28T12:00:00Z" }
+ *
+ * `volumeUsd` is required. `dailyVolumeUsd` is optional: without it the daily
+ * figure shows a dash and the total still works.
  *
  * Without VITE_API_URL: in development the mock below is served (through the
  * same code path); in a production build the section says the data isn't
@@ -18,7 +21,7 @@ export const statsUnavailable = isDemo && !import.meta.env.DEV
 
 /* ---------------------------------- mock --------------------------------- */
 
-const MOCK_STATS = { volumeUsd: 4_820_000 }
+const MOCK_STATS = { dailyVolumeUsd: 186_400, volumeUsd: 4_820_000 }
 const MOCK_LATENCY_MS = 900
 
 // Dev only: open the site with ?stats=fail to make the first mock request
@@ -46,8 +49,10 @@ function normalizeStats(raw) {
   if (!Number.isFinite(volumeUsd)) {
     throw new Error('The stats service returned an unexpected response.')
   }
+  const daily = Number(raw.dailyVolumeUsd ?? raw.daily_volume_usd ?? raw.volume24hUsd ?? raw.volume_24h_usd)
   return {
     volumeUsd,
+    dailyVolumeUsd: Number.isFinite(daily) ? daily : null,
     updatedAt: raw.updatedAt ?? raw.updated_at ?? new Date().toISOString(),
   }
 }

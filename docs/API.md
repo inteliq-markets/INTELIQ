@@ -60,11 +60,21 @@ Client: [`src/api/stats.js`](../src/api/stats.js).
 
 ### `GET /stats`
 
-The total trading volume INTELIQ has provided, in USD. It's the big number on the overview. No auth.
+The trading volume INTELIQ has generated, in USD: the two big numbers on the overview. No auth.
 
 ```json
-{ "volumeUsd": 4820000, "updatedAt": "2026-12-02T09:30:00Z" }
+{ "dailyVolumeUsd": 186400, "volumeUsd": 4820000, "updatedAt": "2026-12-02T09:30:00Z" }
 ```
+
+| Field | Shown as | Required |
+| --- | --- | --- |
+| `dailyVolumeUsd` | **Daily Volume**: volume over the last 24 hours (rolling) | No: without it the site shows a dash |
+| `volumeUsd` | **Total Volume Generated**: all-time volume | Yes |
+| `updatedAt` | "Updated …" next to the figures | No: defaults to the time of the request |
+
+Snake-case names (`daily_volume_usd`, `volume_usd`, `updated_at`) are accepted too.
+
+To serve it from the agent's API, add the route there as `GET /api/stats` and set `VITE_API_URL=https://api.inteliqmarkets.com/api` on Netlify. The site requests `${VITE_API_URL}/stats`. Until `VITE_API_URL` is set, the live site shows "Live data not connected yet" instead of numbers.
 
 Count only INTELIQ's own fills against other traders. It never trades with itself, so there is no self-generated volume to include. The site fetches this again every 60 seconds.
 
