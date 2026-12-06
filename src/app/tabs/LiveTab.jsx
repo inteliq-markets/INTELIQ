@@ -4,78 +4,193 @@ import { site } from '../../config/site'
 import { EASE } from '../../components/Reveal'
 import { useLive, useSymbols } from '../LiveContext'
 import { Chip, Meter, Panel, useNow } from '../ui'
+import CandleChart, { DOWN, UP, UP_DEEP } from '../CandleChart'
+import { usePoolSwaps } from '../usePoolSwaps'
+import { useMarketCap } from '../useMarketCap'
+import { TIMEFRAMES, buildCandles, neededSince } from '../lib/candles'
 import { ago, clock, fmtAmount, fmtPrice, pct, signedAmount, signedPct, toNum } from '../lib/format'
 import { KIND, describe, stateOf } from '../lib/words'
 
 /* --------------------------------- market --------------------------------- */
 
-const W = 640
-const H = 220
+const CANDLE_WORDS = { '1s': '1 second', '30s': '30 seconds', '1m': '1 minute', '5m': '5 minutes', '15m': '15 minutes', '1h': 'an hour', '4h': '4 hours', '1d': 'a day' }
+const usdCap = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 })
+const usdPrice = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const CHART_MODES = [
+  { id: 'candles', label: 'Candles' },
+  { id: 'line', label: 'Line' },
+]
 
-function PriceLine({ history, threshold }) {
-  if (history.length < 3) {
-    return <p className="absolute inset-0 grid place-items-center text-[14px] text-ink/55">Drawing the price line as ticks arrive…</p>
-  }
-  const t = Number.isFinite(threshold) ? threshold : 0
-  const values = history.flatMap((h) => [h.mid, h.ref * (1 + t), h.ref * (1 - t)]).filter(Number.isFinite)
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  const pad = (hi - lo) * 0.12 || hi * 0.002
-  const x = (i) => (i / (history.length - 1)) * W
-  const y = (v) => H - ((v - (lo - pad)) / (hi - lo + pad * 2)) * H
-  const line = history.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(h.mid).toFixed(1)}`).join(' ')
-  const ref = history.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(h.ref).toFixed(1)}`).join(' ')
-  const upper = history.map((h, i) => `${x(i).toFixed(1)},${y(h.ref * (1 + t)).toFixed(1)}`)
-  const lower = history.map((h, i) => `${x(i).toFixed(1)},${y(h.ref * (1 - t)).toFixed(1)}`).reverse()
+/** How long the chart covers, in words: "60 min", "5 h", "2 days". */
+function spanWords(ms) {
+  if (ms < 120_000) return `${Math.round(ms / 1000)} s`
+  const min = Math.round(ms / 60_000)
+  if (min < 120) return `${min} min`
+  const hours = Math.round(min / 60)
+  if (hours < 48) return `${hours} h`
+  return `${Math.round(hours / 24)} days`
+}
+
+/** A tiny price the way crypto charts write it: 0.0₆4539 (six zeros, then 4539). */
+function TinyPrice({ value }) {
+  const v = Number(value)
+  if (!(v > 0) || v >= 0.0001) return fmtPrice(value)
+  const exp = Math.floor(Math.log10(v))
+  const digits = String(Math.round(v / 10 ** (exp - 3))).slice(0, 4)
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Price over the last hour, with its average and the band it must leave before it trades" className="absolute inset-0 size-full overflow-visible">
-      {t > 0 && <path d={`M${upper.join(' L')} L${lower.join(' L')} Z`} fill="var(--color-accent)" fillOpacity="0.1" />}
-      <path d={ref} fill="none" stroke="var(--color-ink)" strokeOpacity="0.35" strokeDasharray="4 5" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
-      <path d={line} fill="none" stroke="var(--color-ink)" strokeWidth="1.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>
+    <>
+      0.0<sub className="text-[0.7em]">{-exp - 1}</sub>
+      {digits}
+    </>
   )
 }
 
-function MarketPanel({ market, history, threshold, sym, now }) {
+function Segmented({ label, options, value, onChange }) {
+  return (
+    <div role="group" aria-label={label} className="flex rounded-full bg-ink/[0.05] p-1">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o)}
+          className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-medium tabular-nums transition-all duration-300 ${
+            value === o.id ? 'bg-paper text-ink shadow-[0_2px_8px_-3px_color-mix(in_srgb,var(--color-ink)_35%,transparent)] ring-1 ring-ink/10' : 'text-ink/55 hover:text-ink'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The pool: its market cap and price, and a chart of the market cap built from every swap in it. */
+function MarketPanel({ market, status, sym, now, threshold }) {
+  const [tf, setTf] = useState(TIMEFRAMES.find((t) => t.id === '1m'))
+  const [mode, setMode] = useState(CHART_MODES[0])
+  const minute = Math.floor(now / 60_000) * 60_000
+  // seconds-long candles need fresher trades
+  const swaps = usePoolSwaps(neededSince(tf.ms, minute), { everyMs: tf.ms < 60_000 ? 5_000 : 15_000 })
+  const candles = useMemo(
+    () => buildCandles(swaps.items, { intervalMs: tf.ms, now, live: market ? { at: market.at, mid: market.mid } : null }),
+    [swaps.items, tf.ms, now, market],
+  )
+  // The chart shows market cap: price × supply, in dollars when the quote's dollar price is known.
+  const { supply, quoteUsd } = useMarketCap({ token: status?.token, tokenDecimals: status?.pool?.tokenDecimals, quoteSymbol: sym.quote })
+  const mult = supply ? supply * (quoteUsd ?? 1) : 1
+  const formatCap = supply ? (v) => (quoteUsd ? usdCap.format(v) : `${fmtAmount(v)} ${sym.quote}`) : fmtPrice
+  const shown = useMemo(
+    () => (mult === 1 ? candles : candles.map((c) => (c.empty ? c : { ...c, open: c.open * mult, high: c.high * mult, low: c.low * mult, close: c.close * mult }))),
+    [candles, mult],
+  )
+  const real = shown.filter((c) => !c.empty)
+  const lastClose = real.at(-1)?.close
+  const firstOpen = real[0]?.open
+  const change = firstOpen && Number.isFinite(lastClose) ? (lastClose / firstOpen - 1) * 100 : null
+  const priceUsd = quoteUsd && Number.isFinite(Number(market?.mid)) ? Number(market.mid) * quoteUsd : null
   const ref = market?.ref !== null && typeof market?.ref === 'object' ? market.ref.value : market?.ref
   const fee = market?.fee?.totalPct
+  const stats = [
+    ['From average', signedPct(market?.d)],
+    ['Trades past', Number.isFinite(threshold) ? `±${pct(threshold)}` : '—'],
+    ['Average', <TinyPrice key="a" value={ref} />],
+    ['Pool fee', Number.isFinite(fee) ? `${fee}%` : '—'],
+  ]
   return (
     <Panel
-      title={`Market · ${sym.token} / ${sym.quote} on ${site.launchpad}`}
-      aside={<span className="caption tabular-nums text-ink/55">{market ? `Block ${market.blockNumber} · ${ago(market.at, now)}` : 'Waiting for the first tick'}</span>}
-      className="lg:col-span-8"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <p className="text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-none tracking-[-0.03em]">
-          <span className="tabular-nums">{fmtPrice(market?.mid)}</span>
-          <span className="ml-3 text-[0.4em] font-medium tracking-tight text-ink/55">
-            {sym.quote} per {sym.token}
+      title={
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span>Market</span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.05] py-1 pl-1.5 pr-3 text-[13px] font-medium text-ink/70 ring-1 ring-ink/[0.06]">
+            <span className="flex -space-x-1.5" aria-hidden>
+              <span className="size-4 rounded-full bg-accent ring-2 ring-paper" />
+              <span className="size-4 rounded-full bg-ink ring-2 ring-paper" />
+            </span>
+            {sym.token} / {sym.quote}
           </span>
-        </p>
-        <dl className="flex flex-wrap gap-x-8 gap-y-3 text-[16px] font-semibold tabular-nums">
-          <div>
-            <dt className="caption text-ink/55">From average</dt>
-            <dd className="mt-1">{signedPct(market?.d)}</dd>
-          </div>
-          <div>
-            <dt className="caption text-ink/55">Trades past</dt>
-            <dd className="mt-1">{Number.isFinite(threshold) ? `±${pct(threshold)}` : '—'}</dd>
-          </div>
-          <div>
-            <dt className="caption text-ink/55">Average</dt>
-            <dd className="mt-1">{fmtPrice(ref)}</dd>
-          </div>
-          <div>
-            <dt className="caption text-ink/55">Pool fee</dt>
-            <dd className="mt-1">{Number.isFinite(fee) ? `${fee}%` : '—'}</dd>
-          </div>
+          <span className="text-[13px] font-normal text-ink/45">
+            {site.launchpad} · {site.chain}
+          </span>
+        </span>
+      }
+      aside={
+        <span className="inline-flex items-center gap-2 text-[12.5px] tabular-nums text-ink/50">
+          <span className="relative flex size-1.5">
+            <span className="absolute inset-0 animate-ping-slow rounded-full bg-accent opacity-60" />
+            <span className="relative size-1.5 rounded-full bg-accent" />
+          </span>
+          {market ? `Block ${market.blockNumber} · ${ago(market.at, now)}` : 'Waiting for the first tick'}
+        </span>
+      }
+      className="lg:col-span-12"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div>
+          <p className="text-[13px] font-medium text-ink/50">{supply ? 'Market cap' : 'Price'}</p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums">
+              {Number.isFinite(lastClose) ? formatCap(lastClose) : '—'}
+            </span>
+            {Number.isFinite(change) && (
+              <span
+                className="rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums"
+                style={{ color: change >= 0 ? UP_DEEP : DOWN, background: change >= 0 ? `${UP}1f` : `${DOWN}1c` }}
+              >
+                {change >= 0 ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+                <span className="ml-1.5 font-medium opacity-70">{spanWords(shown.length * tf.ms)}</span>
+              </span>
+            )}
+          </p>
+          <p className="mt-2.5 text-[14px] tabular-nums text-ink/55">
+            <span className="font-medium text-ink">
+              <TinyPrice value={market?.mid} />
+            </span>{' '}
+            {sym.quote} per {sym.token}
+            {priceUsd !== null && <span className="ml-2 text-ink/40">≈ ${priceUsd.toPrecision(3)}</span>}
+          </p>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+          {stats.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[12.5px] text-ink/50">{k}</dt>
+              <dd className="mt-1 text-[15px] font-semibold tabular-nums tracking-tight">{v}</dd>
+            </div>
+          ))}
         </dl>
       </div>
-      <div className="relative mt-6 min-h-52 flex-1 md:min-h-60">
-        <PriceLine history={history} threshold={threshold} />
+
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.07] pt-5">
+        <Segmented label="Chart style" options={CHART_MODES} value={mode.id} onChange={setMode} />
+        <Segmented label="Candle size" options={TIMEFRAMES} value={tf.id} onChange={setTf} />
       </div>
-      <p className="mt-4 text-[13px] leading-relaxed text-ink/55">
-        The last hour. Solid: the pool price. Dashed: its moving average. Shaded: the current no-trade band around it. It buys below the band and sells above it; inside, it waits.
+
+      <div className="relative mt-4 flex h-[clamp(24rem,58vh,36rem)] flex-col">
+        {candles.length ? (
+          <CandleChart candles={shown} intervalMs={tf.ms} sym={sym} format={formatCap} mode={mode.id} />
+        ) : (
+          <p className="grid h-full place-items-center text-[14px] text-ink/55">
+            {swaps.status === 'error' ? 'Couldn’t load the pool’s trades.' : swaps.status === 'loading' ? 'Loading the pool’s trades…' : 'No trades in the pool yet.'}
+          </p>
+        )}
+      </div>
+      <p className="mt-4 text-[12.5px] leading-relaxed text-ink/50">
+        {supply && (
+          <>
+            Market cap = price × {fmtAmount(supply)} {sym.token}
+            {quoteUsd ? `, in dollars at ${sym.quote}’s price now (${usdPrice.format(quoteUsd)})` : ''}.{' '}
+          </>
+        )}
+        Each {mode.id === 'line' ? 'point' : 'candle'} is {CANDLE_WORDS[tf.id]} of swaps in the pool
+        {mode.id === 'line' ? '' : ': teal when it closed higher, rose when lower'}. Bars underneath: volume.{' '}
+        <b className="font-semibold" style={{ color: UP_DEEP }}>
+          B
+        </b>{' '}
+        and{' '}
+        <b className="font-semibold" style={{ color: DOWN }}>
+          S
+        </b>
+        : INTELIQ’s own buys and sells.
       </p>
     </Panel>
   )
@@ -299,7 +414,7 @@ const FeedPanel = memo(function FeedPanel({ feed, sym }) {
 
 /** The agent now: its market, the state it acts on, Claude's read, the portfolio and every move. No requests of its own. */
 export default function LiveTab() {
-  const { status, market, history, intel, effective, pnl, feed } = useLive()
+  const { status, market, intel, effective, pnl, feed } = useLive()
   const now = useNow(1000)
   const sym = useSymbols()
   // The portfolio's own mode, else the agent's; null (no mode shown) until one is known.
@@ -308,9 +423,9 @@ export default function LiveTab() {
   return (
     <>
       <div className="grid gap-6 lg:grid-cols-12">
-        <MarketPanel market={market} history={history} threshold={threshold} sym={sym} now={now} />
-        {/* the two reads of the market, stacked beside the chart: what it acts on, and Claude's view */}
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
+        <MarketPanel market={market} status={status} threshold={threshold} sym={sym} now={now} />
+        {/* the two reads of the market, side by side under the chart: what it acts on, and Claude's view */}
+        <div className="grid min-w-0 gap-6 lg:col-span-12 lg:grid-cols-2">
           <StatePanel effective={effective} status={status} />
           <ClaudePanel intel={intel} now={now} />
         </div>
