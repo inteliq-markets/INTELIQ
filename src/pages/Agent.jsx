@@ -83,7 +83,7 @@ export default function Agent() {
         <SectionDivider from="bg-paper" to="bg-ink" />
         <Console />
       </main>
-      <Footer index="03" />
+      <Footer />
     </>
   )
 }

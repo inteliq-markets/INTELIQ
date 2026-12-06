@@ -37,7 +37,7 @@ export default function Home({ ready }) {
       <div className="relative isolate">
         <SectionDivider from="bg-paper" to="bg-ink" flip />
       </div>
-      <Footer index="07" />
+      <Footer />
     </>
   )
 }
