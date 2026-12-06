@@ -130,8 +130,9 @@ function ZoomButton({ label, disabled, onClick, wide = false, children }) {
 }
 
 /** INTELIQ's own trade: a small teal triangle under the candle (buy) or a rose one over it (sell). */
-function Marker({ x, y, buy }) {
-  const d = buy ? `M${x},${y - 4} L${x + 4.5},${y + 3.5} L${x - 4.5},${y + 3.5} Z` : `M${x},${y + 4} L${x + 4.5},${y - 3.5} L${x - 4.5},${y - 3.5} Z`
+function Marker({ x, y, buy, r = 4.5 }) {
+  const h = r * 0.85
+  const d = buy ? `M${x},${y - h} L${x + r},${y + h} L${x - r},${y + h} Z` : `M${x},${y + h} L${x + r},${y - h} L${x - r},${y - h} Z`
   return <path d={d} fill={buy ? UP_DEEP : DOWN} stroke="var(--color-paper)" strokeWidth="1.25" strokeLinejoin="round" className="pointer-events-none" />
 }
 
@@ -194,9 +195,15 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
     const volTop = priceBottom + GAP
     const volBottom = h - TIME
     const n = candles.length
-    const slot = plotW / n
+    // when the newest candle is on screen, a little room after it, as on any trading chart
+    const slot = plotW / (n + (end === 0 ? Math.min(3, Math.ceil(n * 0.04)) : 0))
     const cx = (k) => slot * (k + 0.5)
-    const bw = Math.max(1, Math.min(8, slot * 0.7))
+    // candles widen with the zoom, like any trading chart: about 70% of their spacing
+    const bw = Math.max(1, Math.min(56, slot * 0.7))
+    const wick = Math.max(1, Math.min(2.5, bw / 10))
+    const mr = Math.max(4.5, Math.min(8, bw * 0.35)) // the buy and sell marks grow a little too
+    const mg = mr + 5 // their gap from the candle
+    const vw = Math.max(1, Math.min(64, slot * 0.86)) // volume bars nearly touch
     const line = mode === 'line'
 
     const lows = real.map((c) => (line ? c.close : c.low))
@@ -207,8 +214,9 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
       lo *= 0.995
       hi *= 1.005
     }
-    const top = TOP + ROOM
-    const bottom = priceBottom - ROOM
+    const room = Math.max(ROOM, mg + mr + 2)
+    const top = TOP + room
+    const bottom = priceBottom - room
     const y = (v) => bottom - ((v - lo) / (hi - lo)) * (bottom - top)
     const span = (hi - lo) / (bottom - top)
     const axisLo = lo - span * (priceBottom - bottom)
@@ -303,11 +311,11 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
           c.empty || !c.volume ? null : (
             <rect
               key={`v${c.t}`}
-              x={cx(k) - bw / 2}
+              x={cx(k) - vw / 2}
               y={vy(c.volume)}
-              width={bw}
+              width={vw}
               height={Math.max(2, volBottom - vy(c.volume))}
-              rx={Math.min(2.5, bw / 2)}
+              rx={Math.min(2.5, vw / 4)}
               fill={isUp(c) ? UP : DOWN}
               fillOpacity={hover === k ? 0.55 : 0.28}
             />
@@ -330,9 +338,9 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
             const bb = y(Math.min(c.open, c.close))
             const bh = Math.max(2, bb - bt)
             return (
-              <g key={c.t} opacity={hc && hover !== k ? 0.55 : 1} className="transition-opacity duration-200">
-                <line x1={cx(k)} x2={cx(k)} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth="1" />
-                <rect x={cx(k) - bw / 2} y={bh === 2 ? bt - 1 : bt} width={bw} height={bh} rx={Math.min(1.5, bw / 4)} fill={color} />
+              <g key={c.t} opacity={hc && hover !== k ? 0.75 : 1} className="transition-opacity duration-200">
+                <line x1={cx(k)} x2={cx(k)} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={wick} />
+                <rect x={cx(k) - bw / 2} y={bh === 2 ? bt - 1 : bt} width={bw} height={bh} rx={Math.min(3, bw / 6)} fill={color} />
               </g>
             )
           })
@@ -346,15 +354,15 @@ export default function CandleChart({ candles: all, intervalMs, sym, format = fm
             const yy = y(c.close)
             return (
               <g key={`m${c.t}`}>
-                {c.ourBuys > 0 && <Marker x={cx(k)} y={both ? yy + 9 : yy} buy />}
-                {c.ourSells > 0 && <Marker x={cx(k)} y={both ? yy - 9 : yy} />}
+                {c.ourBuys > 0 && <Marker x={cx(k)} y={both ? yy + mg : yy} r={mr} buy />}
+                {c.ourSells > 0 && <Marker x={cx(k)} y={both ? yy - mg : yy} r={mr} />}
               </g>
             )
           }
           return (
             <g key={`m${c.t}`}>
-              {c.ourBuys > 0 && <Marker x={cx(k)} y={y(c.low) + 9} buy />}
-              {c.ourSells > 0 && <Marker x={cx(k)} y={y(c.high) - 9} />}
+              {c.ourBuys > 0 && <Marker x={cx(k)} y={y(c.low) + mg} r={mr} buy />}
+              {c.ourSells > 0 && <Marker x={cx(k)} y={y(c.high) - mg} r={mr} />}
             </g>
           )
         })}
